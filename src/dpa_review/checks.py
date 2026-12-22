@@ -1114,10 +1114,10 @@ def check_subprocessors(dpa: dict) -> list[Finding]:
 
 # Art. 33(2): "without undue delay". "with undue delay" states the opposite, so "without" is part of the match.
 _WITHOUT_UNDUE_DELAY = re.compile(r"\b(?:without|with no)\s+(?:any\s+)?(?:undue\s+)?delay\b")
-# A number of hours, days, weeks or months, such as "24 hours", "72h", "three (3) business days".
+# A number of hours, days, weeks or months, such as "24 hours", "72h", "three (3) business days", "a week".
 _TIME_LIMIT = re.compile(
-    r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fourteen|fifteen|twenty|thirty|forty"
-    r"|sixty|ninety)\)?[\s-]*(?:\(\d+\)\s*)?(?:(?:business|working|calendar|consecutive)\s+)?"
+    r"\b(?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen"
+    r"|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\)?[\s-]*(?:\(\d+\)\s*)?(?:(?:business|working|calendar|consecutive)\s+)?"
     r"(?:h|hrs?|hours?|days?|weeks?|months?)\b"
 )
 
@@ -1924,12 +1924,18 @@ def _assess_transfer(
                 f" For the United States, the adequacy decision ({DPF_DECISION}) covers only "
                 "organisations on the Data Privacy Framework List: "
             )
-            detail += (
-                "the input records an active certification of the importer on that list, so record the "
-                "mechanism as dpf and confirm that the certification covers the data transferred."
-                if route.certification
-                else "record the mechanism as dpf, with the importer's certification."
-            )
+            if route.certification == NOT_COVERED:
+                detail += (
+                    "the input records an active certification of the importer on that list, but not for all the "
+                    "data recorded as transferred, so that decision does not cover the transfer as recorded."
+                )
+            elif route.certification:
+                detail += (
+                    "the input records an active certification of the importer on that list, so record the "
+                    "mechanism as dpf and confirm that the certification covers the data transferred."
+                )
+            else:
+                detail += "record the mechanism as dpf, with the importer's certification."
         else:
             detail += (
                 f" The list was last checked for later decisions on {TABLE_AS_OF}; confirm whether a later "
@@ -1971,6 +1977,18 @@ def _assess_transfer(
     if route.kind == "safeguard":
         assert safeguard is not None
         return _assess_safeguard(country, safeguard)
+    if route.certification == NOT_COVERED:
+        return (
+            "MISSING",
+            "HIGH",
+            (
+                f"Transfer to {country} has no recorded Chapter V mechanism. The input records an active "
+                "certification of the importer on the Data Privacy Framework List, but not for all the data "
+                "recorded as transferred, so the EU-US Data Privacy Framework adequacy decision "
+                f"({DPF_DECISION}) does not cover the transfer as recorded. No Art. 46 safeguard or Art. 49 "
+                "derogation is recorded."
+            ),
+        )
     if route.certification:
         return (
             "MISSING",
@@ -2231,6 +2249,11 @@ def _transfer_remediation(
         f"Record the mechanism for {where} as dpf if the transfer relies on {recorded_certification}, and confirm "
         "that the certification covers the data transferred"
     )
+    # A certification recorded for only part of the data: recording dpf would give the next open finding.
+    correct_coverage = (
+        f"{recorded_certification} does not cover all the data recorded as transferred. If it does cover that "
+        "data, correct the recorded coverage and record the mechanism as dpf"
+    )
     if route.kind == "redundant":
         return f"Record reliance on the Art. 45 adequacy decision for {country} as the basis for {transfer}."
     if route.kind == "adequacy" and decision is not None:
@@ -2326,6 +2349,8 @@ def _transfer_remediation(
                 f"{DPF_ADEQUACY.adopted}) did not yet apply, so it does not cover {transfer}: record an Art. 46 "
                 f"safeguard for {where} or check the review date.{shield}"
             )
+        if country == DPF_COUNTRY and route.certification == NOT_COVERED:
+            return f"Record an Art. 46 safeguard for {where}: {correct_coverage}."
         if country == DPF_COUNTRY and route.certification:
             return f"{record_as_dpf}, or record an Art. 46 safeguard."
         if country == DPF_COUNTRY:
@@ -2337,6 +2362,11 @@ def _transfer_remediation(
             f"Confirm that a current Commission adequacy decision covers {country} (the tool's adequacy "
             f"list was last checked for later decisions on {TABLE_AS_OF}), or record an Art. 46 safeguard "
             f"for {where}."
+        )
+    if route.kind == "dpf" and country != DPF_COUNTRY:
+        return (
+            f"The EU-US Data Privacy Framework adequacy decision ({DPF_DECISION}) covers only organisations in the "
+            f"United States: record another Chapter V basis for {where}, such as an Art. 46 safeguard."
         )
     if route.kind == "dpf" or (route.kind == "lapsed" and mech == "dpf"):
         return (
@@ -2353,6 +2383,8 @@ def _transfer_remediation(
         )
     if safeguard:
         return f"Confirm that {safeguard.covers} the transfer to {where}, {tia}."
+    if route.certification == NOT_COVERED:
+        return f"Record an Art. 46 safeguard or another Chapter V basis for {where}: {correct_coverage}."
     if route.certification:
         return f"{record_as_dpf}, or record another Chapter V basis."
     return f"Record an Art. 45 adequacy basis or an Art. 46 safeguard for {where}."

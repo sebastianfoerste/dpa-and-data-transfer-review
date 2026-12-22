@@ -410,6 +410,31 @@ class RecordedCertification(unittest.TestCase):
         )[2]
         self.assertIn("but not for all the data recorded as transferred", detail)
 
+    def test_a_certification_for_only_part_of_the_data_is_not_a_reason_to_record_dpf(self) -> None:
+        # Regression: the finding advised recording dpf, which gave the next MISSING finding.
+        for mechanism in ("none", "adequacy"):
+            with self.subTest(mechanism=mechanism):
+                transfers = {
+                    "destinations": ["US"], "mechanisms": {"US": mechanism},
+                    "dpf_certified": {"US": True}, "dpf_covers_non_hr_data": {"US": True},
+                }
+                dpa = _dpa({"processing": {"includes_hr_data": True}, "transfers": transfers})
+                finding = next(f for f in check_transfers(dpa) if f.rule_id == "transfer.us")
+                self.assertEqual((finding.status, finding.severity), ("MISSING", "HIGH"))
+                self.assertIn("does not cover the transfer as recorded", finding.detail)
+                self.assertNotIn("dpf", finding.detail)
+                self.assertTrue(finding.remediation.startswith("Record an Art. 46 safeguard"), finding.remediation)
+                self.assertIn("correct the recorded coverage", finding.remediation)
+
+    def test_the_dpf_outside_the_united_states_never_asks_for_a_certification(self) -> None:
+        # Regression: the remediation asked for the importer's certification, which no importer there can have.
+        for country, facts in (("IN", {}), ("CA", {"recipient_type": {"CA": "public_body"}})):
+            with self.subTest(country=country):
+                finding = _transfer(country, "dpf", TABLE_AS_OF, **facts)
+                self.assertEqual((finding.status, finding.severity), ("MISSING", "HIGH"))
+                self.assertIn("covers only organisations in the United States", finding.remediation)
+                self.assertNotIn("certification", finding.remediation)
+
     def test_the_flags_are_read_only_for_the_united_states_while_the_decision_applies(self) -> None:
         for country, mechanism, review_date in (
             ("US", "sccs", "2023-07-09"), ("US", "derogation_art49", "2023-07-09"), ("US", "none", "2023-07-09"),

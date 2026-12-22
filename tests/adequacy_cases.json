@@ -552,10 +552,22 @@
       "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "record the mechanism as dpf and confirm that the certification covers the data transferred"}
     },
     {
+      "id": "us-no-mechanism-with-a-certification-that-does-not-cover-the-data",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"processing": {"includes_hr_data": true, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "does not cover the transfer as recorded"}
+    },
+    {
       "id": "us-adequacy-with-a-recorded-certification",
       "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
       "input": {"processing": {"includes_hr_data": false, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "mechanisms": {"US": "adequacy"}, "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
       "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "the input records an active certification of the importer on that list"}
+    },
+    {
+      "id": "us-adequacy-with-a-certification-that-does-not-cover-the-data",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"processing": {"includes_hr_data": true, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "mechanisms": {"US": "adequacy"}, "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "does not cover the transfer as recorded"}
     },
     {
       "id": "us-sub-processor-derogation-with-a-certification-for-the-data-transferred",
