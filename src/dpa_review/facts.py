@@ -14,15 +14,83 @@ import json
 import re
 from typing import Any
 
+from dpa_review.checks import (
+    ADEQUACY,
+    DPF_COUNTRY,
+    RECIPIENT_FACTS,
+    SUBPROCESSOR_TRANSFER_PREFIX,
+    destination_facts,
+    recorded_review_date,
+    scope_question_reads_impact_assessment,
+    subprocessor_facts,
+    subprocessor_rule_id,
+)
 from dpa_review.contract import KeyPath, format_path, parse_fact_path
 
 _ART28_FLAGS = "art28."
-_SUBPROCESSOR_TRANSFER = "transfer.subprocessor."
+# Facts a transfer rule reads per destination, keyed by country under `transfers`: the mechanism,
+# and the facts that only the named mechanism reads.
+_PER_COUNTRY = (
+    ("mechanisms", None),
+    ("dpf_certified", "dpf"),
+    ("dpf_covers_hr_data", "dpf"),
+    ("dpf_covers_non_hr_data", "dpf"),
+    ("occasional_and_not_repetitive", "derogation_art49"),
+)
+# Whether each type of data is transferred: read for a dpf transfer, whose certification must cover it.
+_DATA_TRANSFERRED = (("processing", "includes_hr_data"), ("processing", "includes_non_hr_data"))
 
 
-def _subprocessor_slug(name: Any) -> str:
-    # The same derivation checks.check_transfers uses for transfer.subprocessor.<name>.
-    return str(name).lower().replace(" ", "_")
+def _subprocessor_rule_id(entry: dict, index: int) -> str:
+    # The name checks.check_transfers uses (checks.subprocessor_name: the position when none is
+    # recorded), passed to the one shared derivation, checks.subprocessor_rule_id.
+    name = entry.get("name")
+    return subprocessor_rule_id(name if isinstance(name, str) and name else f"Sub-processor {index + 1}")
+
+
+def _data_transferred(dpa: dict, mechanism: Any) -> list[KeyPath]:
+    """The recorded types of data transferred, which a dpf transfer reads."""
+    if not isinstance(mechanism, str) or mechanism.lower() != "dpf":
+        return []
+    processing = dpa.get("processing")
+    if not isinstance(processing, dict):
+        return []
+    return [path for path in _DATA_TRANSFERRED if path[1] in processing]
+
+
+_IMPACT_ASSESSMENT = ("transfers", "transfer_impact_assessment")
+
+
+def _impact_assessment(dpa: dict, country: Any, mechanism: Any, facts: dict[str, Any]) -> list[KeyPath]:
+    """The recorded transfer impact assessment, which the transfer rule reads for an Art. 46
+    safeguard recorded for a destination whose adequacy decision may not cover the importer."""
+    if not isinstance(country, str) or not isinstance(mechanism, str):
+        return []
+    if not scope_question_reads_impact_assessment(country, mechanism, facts, recorded_review_date(dpa)):
+        return []
+    transfers = dpa.get("transfers")
+    if not isinstance(transfers, dict) or _IMPACT_ASSESSMENT[1] not in transfers:
+        return []
+    return [_IMPACT_ASSESSMENT]
+
+
+def _review_date(dpa: dict, country: Any) -> list[KeyPath]:
+    """The recorded review date, which a transfer rule reads for a destination with an adequacy decision."""
+    if dpa.get("review_date") is None or not isinstance(country, str):
+        return []
+    return [("review_date",)] if country.upper() in ADEQUACY or country.upper() == DPF_COUNTRY else []
+
+
+def _recipient_facts(transfers: dict, code: str) -> list[KeyPath]:
+    """The facts about the importer at a destination that its adequacy decision's conditions read."""
+    decision = ADEQUACY.get(code.upper())
+    read = {condition.fact for condition in decision.conditions} if decision else set()
+    found: list[KeyPath] = []
+    for name in RECIPIENT_FACTS:
+        recorded = transfers.get(name)
+        if name in read and isinstance(recorded, dict):
+            found += [("transfers", name, key) for key in recorded if key.lower() == code]
+    return found
 
 
 def rule_facts(dpa: dict, rule_id: str) -> list[KeyPath]:
@@ -44,14 +112,18 @@ def rule_facts(dpa: dict, rule_id: str) -> list[KeyPath]:
         return [("transfers", "transfer_impact_assessment")]
     if rule_id.startswith("ccpa."):
         return [("ccpa", rule_id.split(".", 1)[1])]
-    if rule_id.startswith(_SUBPROCESSOR_TRANSFER):
-        slug = rule_id[len(_SUBPROCESSOR_TRANSFER):]
+    if rule_id.startswith(SUBPROCESSOR_TRANSFER_PREFIX):
         entries = dpa.get("subprocessors") or []
-        return [
-            ("subprocessors", index)
-            for index, entry in enumerate(entries)
-            if isinstance(entry, dict) and _subprocessor_slug(entry.get("name", "unknown")) == slug
-        ]
+        matched: list[KeyPath] = []
+        for index, entry in enumerate(entries):
+            if isinstance(entry, dict) and _subprocessor_rule_id(entry, index) == rule_id:
+                matched.append(("subprocessors", index))
+                matched += _data_transferred(dpa, entry.get("transfer_mechanism"))
+                matched += _impact_assessment(
+                    dpa, entry.get("country"), entry.get("transfer_mechanism"), subprocessor_facts(entry, index)
+                )
+                matched += _review_date(dpa, entry.get("country"))
+        return matched
     if rule_id.startswith("transfer."):
         code = rule_id.split(".", 1)[1]
         transfers = dpa.get("transfers") or {}
@@ -61,10 +133,27 @@ def rule_facts(dpa: dict, rule_id: str) -> list[KeyPath]:
             for index, country in enumerate(destinations)
             if str(country).lower() == code
         ]
-        for key in transfers.get("mechanisms") or {}:
-            if key.lower() == code:
-                facts.append(("transfers", "mechanisms", key))
-        return facts
+        mechanism = None
+        for name, read_for in _PER_COUNTRY:
+            recorded = transfers.get(name)
+            if not isinstance(recorded, dict):
+                continue
+            # A dpf_* or derogation fact recorded beside another mechanism is not read by the rule,
+            # so it is not this finding's evidence.
+            if read_for and (not isinstance(mechanism, str) or mechanism.lower() != read_for):
+                continue
+            for key, value in recorded.items():
+                if key.lower() == code:
+                    facts.append(("transfers", name, key))
+                    if name == "mechanisms":
+                        mechanism = value
+        return (
+            facts
+            + _recipient_facts(transfers, code)
+            + _data_transferred(dpa, mechanism)
+            + _impact_assessment(dpa, code, mechanism, destination_facts(dpa, code))
+            + _review_date(dpa, code)
+        )
     return []
 
 
