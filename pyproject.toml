@@ -15,6 +15,23 @@ dependencies = []
 
 [project.scripts]
 dpa-review = "dpa_review.cli:main"
+dpa-review-table-age = "dpa_review.table_age:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+branch = true
+source = ["dpa_review"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
