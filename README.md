@@ -1,24 +1,38 @@
 # dpa-and-data-transfer-review
 
 [![CI](https://github.com/sebastianfoerste/dpa-and-data-transfer-review/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sebastianfoerste/dpa-and-data-transfer-review/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-Deterministic, cited GDPR Art. 28 + Chapter V transfer checks; produces a review packet with a visible review state and a gating exit code. Not legal advice; data is synthetic.
+**Repeatable, cited first-pass DPA review:** the recurring GDPR Art. 28 and Chapter V transfer checks run the same way every time, so a lawyer's time goes to the judgement calls.
 
 **Public-safety posture:** synthetic DPA facts only, cited source provenance, visible review state, a lawyer review gate, and no legal advice.
-
-> **If you don't code:** scroll to [What the demo produces](#what-the-demo-produces). The repository ships a sample output you can read in the browser: a cited checklist with a clear review state. The point is not the code; it is whether the legal review is structured, cited, reviewable, and testable.
 
 ![Terminal rendering of the full make demo output: the BLOCKED review packet for the synthetic sample DPA](docs/demo.png)
 
 *The complete, unedited terminal output of `make demo` on the bundled synthetic DPA, rendered as an image. The last line is make reporting the CLI's gating exit code `2` (`BLOCKED`). The image renders [`docs/demo.txt`](docs/demo.txt), the captured text, which `make test` checks against the live output.*
 
-## Why this exists
+## Who it's for
 
-Vendor and DPA review is high-volume, repetitive, and easy to do inconsistently. Every miss, a sub-processor in a third country with no transfer mechanism, no flow-down of obligations, or a missing breach-notification clause, is a real exposure. This encodes the recurring GDPR Article 28 and Chapter V checks as deterministic rules with citations, so the routine checks are applied the same way every time and a lawyer's time goes to the judgement calls.
+- **In-house privacy and legal teams** with a steady flow of vendor, customer, and sub-processor DPAs (for example at a scaling AI SaaS company) who want the routine checks applied consistently, with a citation on every finding.
+- **Privacy operations and legal engineering teams** that need a gate, not just a report: a `BLOCKED` packet exits with code `2`, so it can stop a workflow rather than merely warn.
+- **Teams evaluating legal automation** who want to inspect the rules, citations, and tests themselves instead of taking quality claims on trust.
 
-The thesis is the same one that runs through my other repositories: **legal AI and legal automation quality should be measured and reviewable, not asserted.**
+**Not for:** legal advice, autonomous approval, or reading free-text contracts. It works on a structured JSON description of a DPA, and even the best outcome, `CLEARED_FOR_REVIEW`, still requires a lawyer's sign-off.
 
-## Run it
+## Try it now
+
+There is no hosted playground. The fastest way in needs no code and no install: the repository ships a complete sample run, generated from a synthetic DPA with three planted defects, that you can read in the browser.
+
+- [`examples/review-packet.md`](examples/review-packet.md): the cited checklist, the review state (`BLOCKED`), and a remediation for each open finding ([JSON](examples/review-packet.json)).
+- [`examples/transfer-evidence-graph.md`](examples/transfer-evidence-graph.md): the transfer chain from controller to processor, sub-processors, and destination countries as a diagram, with its weakest links and a remediation queue routed to reviewer roles ([JSON](examples/transfer-evidence-graph.json)).
+- [`data/sample_dpa.json`](data/sample_dpa.json): the synthetic input both were generated from.
+
+[What the demo produces](#what-the-demo-produces) walks through the result, and the [Quick start](#quick-start) regenerates it on your machine.
+
+## Quick start
+
+Needs Python 3.10+ and `make`. Nothing else to install: standard library only, no network or model calls.
 
 ```bash
 git clone https://github.com/sebastianfoerste/dpa-and-data-transfer-review
@@ -30,6 +44,18 @@ make table-age # how old the adequacy table is; --max-age-days N exits 1 when it
 ```
 
 `make demo` runs end to end, offline and deterministically, against the synthetic DPA in `data/sample_dpa.json`. Because the sample is blocked, the CLI exits `2` and `make` then reports the recipe as failed with `Error 2`: that is make passing on the gating exit code, not a crash. `make test` fails if the committed files in `examples/` or the excerpt below drift from what `make demo` produces.
+
+To review your own DPA, describe it in a JSON file that follows the [input contract](docs/input-format.md) (`data/sample_dpa.json` is an example; there is no PDF or free-text import), then run the command the `demo` target wraps:
+
+```bash
+PYTHONPATH=src python3 -m dpa_review.cli --input path/to/your-dpa.json --out path/to/output
+```
+
+## Why this exists
+
+Vendor and DPA review is high-volume, repetitive, and easy to do inconsistently. Every miss, a sub-processor in a third country with no transfer mechanism, no flow-down of obligations, or a missing breach-notification clause, is a real exposure. This encodes the recurring GDPR Article 28 and Chapter V checks as deterministic rules with citations, so the routine checks are applied the same way every time and a lawyer's time goes to the judgement calls.
+
+The thesis is the same one that runs through my other repositories: **legal AI and legal automation quality should be measured and reviewable, not asserted.**
 
 ## What the demo produces
 
