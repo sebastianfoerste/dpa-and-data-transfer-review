@@ -60,7 +60,11 @@ safeguard recorded for an adequate destination:
   with a certification that covers the data transferred, record the mechanism as `dpf` and the decision
   covers the transfer; if it is not, the safeguard carries the transfer and needs a transfer impact
   assessment (`MEDIUM` until one is recorded, then `LOW`). The finding also carries the status note of
-  section 3.
+  section 3. While the decision applies, a certification the input records for the importer is read on every
+  mechanism: a safeguard finding asks to confirm that it covers the data transferred; an Art. 49 derogation
+  goes to review (`LOW` where it covers the data, `HIGH` where that is open), because Art. 49(1) applies
+  only in the absence of an adequacy decision or of appropriate safeguards; and a transfer with no mechanism
+  or with `adequacy` stays `MISSING` and points to the certification.
 
 A finding that relies on a decision cites Art. 45(1) and the decision. A decision adopted under Article
 25(6) of Directive 95/46/EC also cites Art. 45(9), which keeps it in force.
@@ -119,7 +123,11 @@ validity, and the scope conditions below, all transcribed from the Official Jour
   decision does not cover the importer: with no other basis the transfer is `MISSING` (`HIGH`). An
   unknown condition is `NEEDS_REVIEW` with `HIGH` severity, so it blocks the packet until the fact is
   recorded. The same applies to a DPF certification whose coverage of the data transferred the input
-  leaves open, which was `MEDIUM` before. With an Art. 46 safeguard recorded, the safeguard carries a
+  leaves open, which was `MEDIUM` before. It also applies where the transfer is recorded as relying on an
+  Art. 49 derogation, which applies only in the absence of an adequacy decision or of appropriate safeguards
+  (Art. 49(1)), or on the DPF, which covers only organisations in the United States. Where a failed condition
+  takes the importer outside the decision, the recorded mechanism decides and the finding says why the
+  decision does not carry the transfer. With an Art. 46 safeguard recorded, the safeguard carries a
   transfer the decision does not cover, and the finding keeps the severity of section 2.
 - **Canada** (Decision 2002/2/EC, Art. 1 and recital 5): `recipient_type`. A private commercial
   organisation is covered and a public body is not; a non-profit goes to review, because recital 5 brings
@@ -147,7 +155,9 @@ validity, and the scope conditions below, all transcribed from the Official Jour
 - **The European Patent Organisation** (Implementing Decision (EU) 2025/1382, Art. 1): destination code
   `EPO`. It is an international organisation with its seat in Munich (recital 7); a transfer to it is a
   transfer under Chapter V (Art. 44), so the EEA exemption does not apply. A sub-processor's `country`
-  stays a country code.
+  takes the same code. The tool has a code only for the European Patent Organisation. A transfer to another
+  international organisation (GDPR Art. 44) is not checked, for a direct destination or a sub-processor; do
+  not record it under its seat country.
 - **Citation form.** A finding cites "GDPR Art. 45(1)" (with Art. 45(9) for a decision adopted under
   Directive 95/46/EC) and the decision with its operative provision, for example "Commission Implementing
   Decision (EU) 2019/419, Art. 1".
@@ -162,12 +172,27 @@ validity, and the scope conditions below, all transcribed from the Official Jour
   goes to review (`HIGH`, or the safeguard question where a safeguard is recorded), because the table
   models only the decision as last amended. A review date after the table date (`TABLE_AS_OF`) gets a
   note that later acts are not reflected; a value that is not a calendar date is refused (exit `3`).
+  Three dates before a decision get their own reading, each from the text of a snapshotted decision:
+  - The United Kingdom before 28 June 2021. Up to 31 December 2020 Union law still applied there
+    (Implementing Decision (EU) 2021/1772, recital 12), so no Chapter V mechanism was required (`PRESENT`,
+    `INFO`). From 1 January 2021 the decision refers to the interim provision under Article 782 of the EU-UK
+    Trade and Cooperation Agreement (recital 288 and footnote 79). The Agreement is not among the sources, so
+    the transfer goes to review: `HIGH`, or with an Art. 46 safeguard recorded `MEDIUM` until a transfer
+    impact assessment is recorded, then `LOW`.
+  - The United States before 10 July 2023. A transfer recorded as `adequacy` is told that Implementing
+    Decision (EU) 2023/1795 did not yet apply. Before 16 July 2020 it goes to review (`HIGH`), because the
+    Privacy Shield decision (Implementing Decision (EU) 2016/1250), invalidated on that day (C-311/18;
+    recital 5 of Implementing Decision (EU) 2023/1795), is not modelled.
+  - Standard contractual clauses outside the EEA. Before 27 June 2021 (Implementing Decision (EU) 2021/914,
+    Art. 4(1)) no finding names that decision as the source of the clauses, and the finding asks whether they
+    are those of Decision 2001/497/EC or 2010/87/EU. Up to 27 December 2022 it notes that earlier clauses
+    counted on the conditions of Art. 4(4).
 - **Out of scope.** The United Kingdom decisions under Directive (EU) 2016/680 (law enforcement) are not
   snapshotted and not modelled.
 
 The cases behind each answer are in [`tests/adequacy_cases.json`](../tests/adequacy_cases.json), written
 from the snapshots before the rule code; each quotes the provision it rests on, and a test checks every
-quote against its snapshot. On the pending appeal against the DPF decision see section 3. On
+quote against its snapshot. On the appeal against the DPF decision see section 3. On
 2026-11-14 a search of the Publications Office's Cellar found only the notice of appeal in C-703/25 P
 (CELEX 62025CN0703) and no judgment, order or Opinion in the case; the Court's own register was not
 read.
@@ -198,5 +223,7 @@ Read on EUR-Lex (English) on 2026-11-10:
 
 Not verified: the English text of the corrigendum to the Israel decision (CELEX 32011D0061R(01)) was not
 available on EUR-Lex. The EDPB Recommendations 01/2020 and the Commission's adequacy page could not be
-reached from the review environment (edpb.europa.eu and commission.europa.eu); the tool cites the
+reached from the review environment on 2026-11-10. Both had been retrieved on 2026-10-14
+([`sources/manifest.json`](../sources/manifest.json)): the title page of the Recommendations was checked
+(version 2.0, adopted on 18 June 2021), and the adequacy page served as an index only. The tool cites the
 Recommendations as before.

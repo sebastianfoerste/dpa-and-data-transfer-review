@@ -546,6 +546,55 @@ class RecordedFlagShape(unittest.TestCase):
             build_packet(dpa)
 
 
+class ProcessorTerms(unittest.TestCase):
+    """The wording of the sub-processor and breach findings against Art. 28(2), 28(4) and 33(2)."""
+
+    def _finding(self, rule_id, section, **facts):
+        dpa = json.loads(json.dumps(SAMPLE))
+        dpa[section].update(facts)
+        return _by_id(build_packet(dpa), rule_id)
+
+    def test_breach_timing_passes_only_without_undue_delay(self):
+        # Regression: "with undue delay" states the opposite of Art. 33(2), and a substring match passed it.
+        note = "It also states a time limit"
+        for timing, status, limit in (
+            ("without undue delay", "PRESENT", False),
+            ("Without any undue delay after becoming aware", "PRESENT", False),
+            ("with no undue delay", "PRESENT", False),
+            ("without delay", "PRESENT", False),
+            ("without undue delay and in any event within 24 hours", "PRESENT", True),
+            ("without undue delay, at the latest after three (3) business days", "PRESENT", True),
+            ("without undue delay and within seventy-two hours", "PRESENT", True),
+            ("with undue delay", "NEEDS_REVIEW", False),
+            ("undue delay is to be avoided", "NEEDS_REVIEW", False),
+            ("within 24 hours", "NEEDS_REVIEW", False),
+            ("", "NEEDS_REVIEW", False),
+        ):
+            with self.subTest(timing=timing):
+                finding = self._finding(
+                    "breach.processor_notifies", "breach_notification",
+                    processor_notifies_controller=True, timing=timing,
+                )
+                self.assertEqual(finding.status, status)
+                self.assertEqual(note in finding.detail, limit)
+
+    def test_a_general_authorisation_asks_about_the_notice_of_changes(self):
+        # Art. 28(2), second sentence: the input does not record it, so the finding must not read as complete.
+        for authorisation, asked in (("general", True), ("specific", False), ("none", False)):
+            with self.subTest(authorisation=authorisation):
+                finding = self._finding(
+                    "subprocessor.authorization", "art28_clauses", subprocessor_authorization=authorisation
+                )
+                self.assertEqual(finding.status, "MISSING" if authorisation == "none" else "PRESENT")
+                self.assertEqual("opportunity to object to such changes (Art. 28(2)); confirm it" in finding.detail, asked)
+
+    def test_the_flowdown_remediation_asks_for_the_same_obligations(self):
+        # Art. 28(4): "the same data protection obligations as set out in the contract", not equivalent ones.
+        finding = self._finding("subprocessor.flowdown", "art28_clauses", subprocessor_flowdown=False)
+        self.assertIn("the same data protection obligations as set out in the DPA", finding.remediation)
+        self.assertNotIn("equivalent", finding.remediation)
+
+
 class CountryCodeCase(unittest.TestCase):
     """Per-country fields are matched to destinations without regard to case, as assess_transfer does."""
 

@@ -39,6 +39,11 @@ def _finding(packet: ReviewPacket, rule_id: str):
     return next((finding for finding in packet.findings if finding.rule_id == rule_id), None)
 
 
+def _destination_kind(country: str) -> str:
+    """The node kind of a destination: an international organisation is never inside the EEA (Art. 44)."""
+    return "international_organisation" if country in INTERNATIONAL_ORGANISATIONS else "jurisdiction"
+
+
 def _label(value: Any, default: str) -> str:
     """A label for a field no check reads: the default when it is omitted or null."""
     return default if value is None else str(value)
@@ -143,11 +148,7 @@ def build_transfer_evidence_graph(
             if transfer_impact and relies_on_art46_safeguard(country, mechanism, facts, review_date):
                 location_findings.append(transfer_impact)
                 location_controls.append(transfer_impact.rule_id)
-            jurisdiction_id = add_node(
-                "jurisdiction",
-                country,
-                eea=country in EEA,
-            )
+            jurisdiction_id = add_node(_destination_kind(country), country, eea=country in EEA)
             edges.append(
                 {
                     "edge_id": f"subprocessor-{index + 1}-to-{country.lower()}",
@@ -170,9 +171,7 @@ def build_transfer_evidence_graph(
 
     mechanisms = transfer_mechanisms(dpa)
     for country in transfer_destinations(dpa):
-        # An international organisation is a destination of its own, never inside the EEA (Art. 44).
-        kind = "international_organisation" if country in INTERNATIONAL_ORGANISATIONS else "jurisdiction"
-        jurisdiction_id = add_node(kind, country, eea=country in EEA)
+        jurisdiction_id = add_node(_destination_kind(country), country, eea=country in EEA)
         finding = _finding(packet, f"transfer.{country.lower()}")
         mechanism = _mechanism(mechanisms.get(country))
         direct_findings = [finding] if finding else []

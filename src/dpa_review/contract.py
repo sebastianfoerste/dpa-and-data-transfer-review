@@ -59,9 +59,15 @@ MECHANISM_VALUES = (
 )
 
 COUNTRY_PATTERN = "^[A-Z]{2}$"
-# A transfer destination is a country or an international organisation with an adequacy decision, such as
-# "EPO" for the European Patent Organisation. A sub-processor's country stays a country.
+# A transfer destination, direct or through a sub-processor, is a country or an international organisation
+# with an adequacy decision, such as "EPO" for the European Patent Organisation. No other international
+# organisation has a code, so a transfer to one is not checked (UNLISTED_ORGANISATIONS).
 DESTINATION_PATTERN = "^([A-Z]{2}|" + "|".join(sorted(INTERNATIONAL_ORGANISATIONS)) + ")$"
+UNLISTED_ORGANISATIONS = (
+    "The tool has a code only for the European Patent Organisation. A transfer to another international "
+    "organisation (GDPR Art. 44) is not checked, for a direct destination or a sub-processor; do not record it "
+    "under its seat country."
+)
 DATE_PATTERN = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
 # Two-letter codes that look right but are not ISO 3166-1 alpha-2 country codes.
 NOT_ISO_COUNTRIES = {
@@ -149,7 +155,12 @@ CONTRACT: dict[str, Field] = {
         "The date the transfers are assessed on, as YYYY-MM-DD. The transfer rules read each adequacy decision "
         "as it applied on that date: before the date it applies from or after its last day of validity it does "
         "not cover the transfer, and before an amendment that changed its scope or validity the transfer goes "
-        "to review, because the tool models only the decision as last amended. Null or omitted reads the "
+        "to review, because the tool models only the decision as last amended. For the United Kingdom, a date up "
+        "to 31 December 2020 is one on which Union law still applied there, and a later one before its decision "
+        "goes to review. For sccs outside the EEA the rules also read the date against the decision on standard "
+        "contractual clauses, Implementing Decision (EU) 2021/914: before 27 June 2021 it was not yet in force, "
+        "and until 27 December 2022 clauses of the earlier decisions could still count; the finding says so. "
+        "Null or omitted reads the "
         "decisions as the adequacy table states them (checks.TABLE_AS_OF). A date after that table date gets "
         "a note that later Commission acts are not reflected. A date before 25 May 2018, when the GDPR began to "
         "apply (Art. 99(2) GDPR), gets a note on every transfer finding that Directive 95/46/EC governed the "
@@ -157,7 +168,9 @@ CONTRACT: dict[str, Field] = {
     ),
     "processing": Field(
         "section",
-        "The processing details GDPR Art. 28(3) requires the DPA to set out. Read by the processing.* rules.",
+        "The processing details GDPR Art. 28(3) requires the DPA to set out. Read by the processing.* rules. "
+        "Art. 28(3), first sentence, also requires the contract to set out the obligations and rights of the "
+        "controller: the input has no key for them and no rule checks them.",
         required=True,
         hint='add "processing": {} and record what the DPA states about the processing',
         fields={
@@ -189,12 +202,13 @@ CONTRACT: dict[str, Field] = {
             ),
             "includes_non_hr_data": _flag(
                 "Whether non-HR personal data is transferred; null or omitted when the DPA does not say. "
-                "Read for a dpf transfer: the importer's certification must cover the data transferred."
+                "Read for a dpf transfer, and for any other transfer to the United States whose importer is "
+                "recorded as certified: the certification must cover the data transferred."
             ),
             "includes_hr_data": _flag(
                 "Whether HR data from the employment context is transferred; null or omitted when the DPA "
-                "does not say. Read for a dpf transfer: the importer's certification must cover the data "
-                "transferred."
+                "does not say. Read for a dpf transfer, and for any other transfer to the United States whose "
+                "importer is recorded as certified: the certification must cover the data transferred."
             ),
         },
     ),
@@ -220,7 +234,9 @@ CONTRACT: dict[str, Field] = {
                 "choice",
                 'Art. 28(2): "specific" (prior specific written authorisation), "general" (general '
                 'written authorisation) or "none". Rule subprocessor.authorization: "none", null or '
-                "omitted is MISSING.",
+                "omitted is MISSING. The input does not record whether, under a general authorisation, the "
+                "processor must inform the controller of intended changes and give it the opportunity to "
+                "object; the finding asks to confirm it.",
                 options=AUTHORISATIONS,
             ),
             "subprocessor_flowdown": _flag(
@@ -257,7 +273,9 @@ CONTRACT: dict[str, Field] = {
             "timing": Field(
                 "text",
                 'The notice period as the DPA words it, e.g. "without undue delay". The rule passes only '
-                'wording that contains "undue delay" or "without delay"; other wording goes to review.',
+                'wording that says "without undue delay" or "without delay"; other wording, such as "with '
+                'undue delay" or a number of hours alone, goes to review. Where the wording also states a time '
+                "limit, the finding asks to confirm that the limit does not allow a later notice.",
             ),
             "controller_notifies_authority_art33": _flag(
                 "The controller's own notice to the supervisory authority is addressed. Recorded only: "
@@ -282,7 +300,8 @@ CONTRACT: dict[str, Field] = {
             "country": Field(
                 "country",
                 'Upper-case ISO 3166-1 alpha-2 code of the country where it processes the data, e.g. "US" '
-                '(the United Kingdom is "GB", Greece is "GR").',
+                '(the United Kingdom is "GB", Greece is "GR"), or "EPO" when the sub-processor is the European '
+                "Patent Organisation, an international organisation. " + UNLISTED_ORGANISATIONS,
                 required=True,
                 hint='record where it processes the data as a two-letter country code, e.g. "US"',
             ),
@@ -296,14 +315,14 @@ CONTRACT: dict[str, Field] = {
                 options=MECHANISMS,
             ),
             "dpf_certified": _flag(
-                "For a dpf mechanism: the sub-processor is actively certified on the Data Privacy "
-                "Framework List."
+                "Read for a dpf mechanism and, while the DPF decision applies, for a United States importer on any mechanism: "
+                "the sub-processor is actively certified on the Data Privacy Framework List."
             ),
             "dpf_covers_non_hr_data": _flag(
-                "For a dpf mechanism: the sub-processor's DPF certification covers non-HR data."
+                "Read with dpf_certified: the sub-processor's DPF certification covers non-HR data."
             ),
             "dpf_covers_hr_data": _flag(
-                "For a dpf mechanism: the sub-processor's DPF certification covers HR data."
+                "Read with dpf_certified: the sub-processor's DPF certification covers HR data."
             ),
             "occasional_and_not_repetitive": _flag(
                 "For a derogation_art49 mechanism: the transfer is occasional and not repetitive. "
@@ -328,7 +347,7 @@ CONTRACT: dict[str, Field] = {
                 "countries",
                 "Upper-case ISO 3166-1 alpha-2 codes of every country the processor transfers personal data "
                 'to directly, and "EPO" for the European Patent Organisation, an international organisation; '
-                "each is checked (rule transfer.<country>). Record [] when there are none.",
+                "each is checked (rule transfer.<country>). Record [] when there are none. " + UNLISTED_ORGANISATIONS,
                 required=True,
                 hint='record "destinations": [] if the processor makes no direct transfer',
             ),
@@ -341,20 +360,20 @@ CONTRACT: dict[str, Field] = {
             ),
             "dpf_certified": Field(
                 "by_country",
-                "For a dpf mechanism, per destination: the importer is actively certified on the Data "
-                "Privacy Framework List.",
+                "Per destination: the importer is actively certified on the Data Privacy Framework List. "
+                "Read for a dpf mechanism and, while the DPF decision applies, for a United States importer on any mechanism.",
                 value=Field("flag", "The importer is actively certified on the Data Privacy Framework List."),
                 example='{"US": true}',
             ),
             "dpf_covers_non_hr_data": Field(
                 "by_country",
-                "For a dpf mechanism, per destination: the importer's DPF certification covers non-HR data.",
+                "Per destination: the importer's DPF certification covers non-HR data. Read with dpf_certified.",
                 value=Field("flag", "The importer's DPF certification covers non-HR data."),
                 example='{"US": true}',
             ),
             "dpf_covers_hr_data": Field(
                 "by_country",
-                "For a dpf mechanism, per destination: the importer's DPF certification covers HR data.",
+                "Per destination: the importer's DPF certification covers HR data. Read with dpf_certified.",
                 value=Field("flag", "The importer's DPF certification covers HR data."),
                 example='{"US": true}',
             ),
@@ -581,7 +600,7 @@ def _check(value: Any, spec: Field, path: KeyPath, out: list[Violation]) -> None
             refuse('a list of non-empty strings (two-letter country codes such as ["US"]); it')
             return
         for index, item in enumerate(value):
-            _check_country(item, path + (index,), out, destination=True)
+            _check_country(item, path + (index,), out)
     elif kind == "section":
         if not isinstance(value, dict):
             refuse("an object")
@@ -604,7 +623,7 @@ def _check(value: Any, spec: Field, path: KeyPath, out: list[Violation]) -> None
             refuse(f"an object keyed by country code, such as {spec.example}; it")
             return
         for key, item in value.items():
-            problem = _country_problem(key, destination=True)
+            problem = _country_problem(key)
             if problem:
                 out.append(Violation(path + (key,), f"{where} is keyed by country code: the key {key!r} {problem}."))
             _check(item, spec.value, path + (key,), out)
@@ -638,21 +657,19 @@ def _check(value: Any, spec: Field, path: KeyPath, out: list[Violation]) -> None
         raise AssertionError(f"unknown contract kind {kind!r}")
 
 
-def _country_problem(value: Any, destination: bool = False) -> str:
+def _country_problem(value: Any) -> str:
     """Why `value` is not a country code the rules can match, or "" when it is one.
 
-    A transfer destination may also be the code of an international organisation with an adequacy
-    decision ("EPO"); a sub-processor's country may not.
+    A transfer destination and a sub-processor's country may also be the code of an international
+    organisation with an adequacy decision ("EPO").
     """
-    if destination and isinstance(value, str) and value.upper() in INTERNATIONAL_ORGANISATIONS:
+    if isinstance(value, str) and value.upper() in INTERNATIONAL_ORGANISATIONS:
         return "" if value in INTERNATIONAL_ORGANISATIONS else f"must be upper case: use {value.upper()!r}"
     if not isinstance(value, str) or not re.fullmatch("[A-Za-z]{2}", value):
-        if destination:
-            return (
-                'is not a two-letter ISO 3166-1 alpha-2 code such as "US", or the code of an international '
-                "organisation with an adequacy decision (" + ", ".join(sorted(INTERNATIONAL_ORGANISATIONS)) + ")"
-            )
-        return 'is not a two-letter ISO 3166-1 alpha-2 code such as "US"'
+        return (
+            'is not a two-letter ISO 3166-1 alpha-2 code such as "US", or the code of an international '
+            "organisation with an adequacy decision (" + ", ".join(sorted(INTERNATIONAL_ORGANISATIONS)) + ")"
+        )
     if value in NOT_ISO_COUNTRIES:
         return f"is not an ISO 3166-1 alpha-2 country code; use {NOT_ISO_COUNTRIES[value]}"
     if not _COUNTRY.fullmatch(value):
@@ -663,8 +680,8 @@ def _country_problem(value: Any, destination: bool = False) -> str:
     return ""
 
 
-def _check_country(value: Any, path: KeyPath, out: list[Violation], destination: bool = False) -> None:
-    problem = _country_problem(value, destination)
+def _check_country(value: Any, path: KeyPath, out: list[Violation]) -> None:
+    problem = _country_problem(value)
     if problem:
         out.append(Violation(path, f"{format_path(path)} {problem}, got {value!r}."))
 
@@ -700,7 +717,7 @@ def _check_cross_field(dpa: dict, out: list[Violation]) -> None:
                 listed.setdefault(country, index)
         # Checked only once every destination is a valid code, so one typo is reported once.
         if isinstance(destinations, list) and not any(
-            _country_problem(country, destination=True) for country in destinations
+            _country_problem(country) for country in destinations
         ):
             for name, spec in CONTRACT["transfers"].fields.items():
                 recorded = transfers.get(name)
@@ -708,7 +725,7 @@ def _check_cross_field(dpa: dict, out: list[Violation]) -> None:
                     continue
                 what = "mechanism" if name == "mechanisms" else name
                 for key in recorded:
-                    if not _country_problem(key, destination=True) and key not in listed:
+                    if not _country_problem(key) and key not in listed:
                         out.append(
                             Violation(
                                 ("transfers", name, key),
@@ -805,7 +822,6 @@ def _types(spec: Field, *names: str) -> str | list[str]:
     return names_list[0] if len(names_list) == 1 else names_list
 
 
-_COUNTRY_SCHEMA: dict[str, Any] = {"pattern": COUNTRY_PATTERN, "not": {"enum": sorted(NOT_ISO_COUNTRIES)}}
 _DESTINATION_SCHEMA: dict[str, Any] = {"pattern": DESTINATION_PATTERN, "not": {"enum": sorted(NOT_ISO_COUNTRIES)}}
 
 
@@ -832,7 +848,7 @@ def _schema(spec: Field) -> dict[str, Any]:
     elif kind == "description":
         schema.update(type=_types(spec, "boolean", "string"), **{"not": {"type": "string", "pattern": YES_NO_PATTERN}})
     elif kind == "country":
-        schema.update(type=_types(spec, "string"), **_COUNTRY_SCHEMA)
+        schema.update(type=_types(spec, "string"), **_DESTINATION_SCHEMA)
     elif kind == "date":
         schema.update(type=_types(spec, "string"), pattern=DATE_PATTERN, format="date")
     elif kind == "choice":

@@ -284,10 +284,63 @@
     },
     {
       "id": "united-kingdom-day-before-adoption",
-      "interpretation": "As brazil-day-before-adoption.",
+      "interpretation": "As brazil-day-before-adoption for the start date, and as united-kingdom-day-after-the-transition-period for the interim provision.",
       "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, date of adoption", "quote": "Done at Brussels, 28 June 2021."},
       "input": {"review_date": "2021-06-27", "transfers": {"destinations": ["GB"], "mechanisms": {"GB": "adequacy"}}},
-      "expected": {"status": "MISSING", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2021/1772, Art. 1(1)"}
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2021/1772, Art. 1(1)", "detail_contains": "the interim provision under Article 782 of the EU-UK Trade and Cooperation Agreement"}
+    },
+    {
+      "id": "united-kingdom-last-day-of-the-transition-period",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, recital 12", "quote": "Union law continued to apply in the United Kingdom during the transition period until 31 December 2020"},
+      "input": {"review_date": "2020-12-31", "transfers": {"destinations": ["GB"], "mechanisms": {"GB": "adequacy"}}},
+      "expected": {"status": "PRESENT", "severity": "INFO", "cites": null, "detail_contains": "no Chapter V mechanism was required"}
+    },
+    {
+      "id": "united-kingdom-sccs-last-day-of-the-transition-period",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, recital 12", "quote": "Union law continued to apply in the United Kingdom during the transition period until 31 December 2020"},
+      "input": {"review_date": "2020-12-31", "transfers": {"destinations": ["GB"], "mechanisms": {"GB": "sccs"}}},
+      "expected": {"status": "PRESENT", "severity": "INFO", "cites": null, "detail_contains": "no Chapter V mechanism was required"}
+    },
+    {
+      "id": "united-kingdom-day-after-the-transition-period",
+      "interpretation": "Reads the decision's references to the interim provision as an open question whether that provision covered the transfer; the Agreement itself is not among the sources.",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, recital 288", "quote": "with the end of the transition period provided by the Withdrawal Agreement and as soon as the interim provision under Article 782 of the EU-UK Trade and Cooperation Agreement will cease to apply"},
+      "input": {"review_date": "2021-01-01", "transfers": {"destinations": ["GB"]}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2021/1772, Art. 1(1)", "detail_contains": "the interim provision under Article 782 of the EU-UK Trade and Cooperation Agreement"}
+    },
+    {
+      "id": "united-kingdom-sccs-day-after-the-transition-period",
+      "interpretation": "Reads the decision's references to the interim provision as an open question whether that provision covered the transfer; the Agreement itself is not among the sources.",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, recital 288", "quote": "with the end of the transition period provided by the Withdrawal Agreement and as soon as the interim provision under Article 782 of the EU-UK Trade and Cooperation Agreement will cease to apply"},
+      "input": {"review_date": "2021-01-01", "transfers": {"destinations": ["GB"], "mechanisms": {"GB": "sccs"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "MEDIUM", "cites": "Commission Implementing Decision (EU) 2021/1772, Art. 1(1)"}
+    },
+    {
+      "id": "united-kingdom-sccs-day-before-adoption",
+      "interpretation": "Reads the decision's references to the interim provision as an open question whether that provision covered the transfer; the Agreement itself is not among the sources.",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, footnote 79", "quote": "During a period of maximum six months ending at the latest on 30 June 2021, the applicability of this new framework must be read in the light of Article 782 of the Trade and Cooperation Agreement"},
+      "input": {"review_date": "2021-06-27", "transfers": {"destinations": ["GB"], "mechanisms": {"GB": "sccs"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "MEDIUM", "cites": "Commission Implementing Decision (EU) 2021/1772, Art. 1(1)"}
+    },
+    {
+      "id": "united-kingdom-sccs-day-before-adoption-with-a-transfer-impact-assessment",
+      "interpretation": "Reads the decision's references to the interim provision as an open question whether that provision covered the transfer; the Agreement itself is not among the sources.",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, footnote 79", "quote": "During a period of maximum six months ending at the latest on 30 June 2021, the applicability of this new framework must be read in the light of Article 782 of the Trade and Cooperation Agreement"},
+      "input": {"review_date": "2021-06-27", "transfers": {"destinations": ["GB"], "mechanisms": {"GB": "sccs"}, "transfer_impact_assessment": true}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": "Commission Implementing Decision (EU) 2021/1772, Art. 1(1)"}
+    },
+    {
+      "id": "united-kingdom-sub-processor-last-day-of-the-transition-period",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, recital 12", "quote": "Union law continued to apply in the United Kingdom during the transition period until 31 December 2020"},
+      "input": {"review_date": "2020-12-31", "subprocessors": [{"name": "Example Support Ltd", "country": "GB"}]},
+      "expected": {"status": "PRESENT", "severity": "INFO", "cites": null, "rule": "transfer.subprocessor.example_support_ltd"}
+    },
+    {
+      "id": "united-kingdom-sub-processor-day-after-the-transition-period",
+      "interpretation": "Reads the decision's references to the interim provision as an open question whether that provision covered the transfer; the Agreement itself is not among the sources.",
+      "source": {"celex": "32021D1772", "pinpoint": "Implementing Decision (EU) 2021/1772, recital 288", "quote": "with the end of the transition period provided by the Withdrawal Agreement and as soon as the interim provision under Article 782 of the EU-UK Trade and Cooperation Agreement will cease to apply"},
+      "input": {"review_date": "2021-01-01", "subprocessors": [{"name": "Example Support Ltd", "country": "GB"}]},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2021/1772, Art. 1(1)", "rule": "transfer.subprocessor.example_support_ltd"}
     },
     {
       "id": "united-kingdom-review-date-before-the-2025-2574-amendment",
@@ -441,6 +494,164 @@
       "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 46(1)", "quote": "In the absence of a decision pursuant to Article 45(3)"},
       "input": {"review_date": "2023-07-09", "transfers": {"destinations": ["US"], "mechanisms": {"US": "sccs"}}},
       "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": "Commission Implementing Decision (EU) 2021/914", "impact_assessment_finding": true}
+    },
+    {
+      "id": "us-adequacy-day-before-the-privacy-shield-judgment",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, recital 5", "quote": "on a previous transatlantic data flow framework, the EU-U.S. Privacy Shield"},
+      "input": {"review_date": "2020-07-15", "transfers": {"destinations": ["US"], "mechanisms": {"US": "adequacy"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": null, "detail_contains": "invalidated on 16 July 2020 (C-311/18), is not modelled"}
+    },
+    {
+      "id": "us-adequacy-on-the-day-of-the-privacy-shield-judgment",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, recital 5", "quote": "on a previous transatlantic data flow framework, the EU-U.S. Privacy Shield"},
+      "input": {"review_date": "2020-07-16", "transfers": {"destinations": ["US"], "mechanisms": {"US": "adequacy"}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "did not yet apply, so it does not cover this transfer"}
+    },
+    {
+      "id": "us-adequacy-day-before-the-dpf-decision",
+      "interpretation": "As brazil-day-before-adoption.",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, date of adoption", "quote": "Done at Brussels, 10 July 2023."},
+      "input": {"review_date": "2023-07-09", "transfers": {"destinations": ["US"], "mechanisms": {"US": "adequacy"}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "did not yet apply, so it does not cover this transfer"}
+    },
+    {
+      "id": "us-adequacy-on-the-day-of-the-dpf-decision",
+      "interpretation": "As brazil-day-before-adoption.",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, date of adoption", "quote": "Done at Brussels, 10 July 2023."},
+      "input": {"review_date": "2023-07-10", "transfers": {"destinations": ["US"], "mechanisms": {"US": "adequacy"}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "record the mechanism as dpf"}
+    },
+    {
+      "id": "us-sccs-with-a-recorded-certification",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"processing": {"includes_hr_data": false, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "mechanisms": {"US": "sccs"}, "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "MEDIUM", "cites": "Commission Implementing Decision (EU) 2023/1795, Art. 1", "detail_contains": "The input records an active certification of the importer on that list; confirm that it covers the data transferred."}
+    },
+    {
+      "id": "us-derogation-with-a-certification-for-the-data-transferred",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"processing": {"includes_hr_data": false, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "mechanisms": {"US": "derogation_art49"}, "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": "Commission Implementing Decision (EU) 2023/1795, Art. 1", "detail_contains": "which applies only in the absence of an adequacy decision"}
+    },
+    {
+      "id": "us-derogation-with-a-certification-whose-coverage-is-open",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"processing": {"includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "mechanisms": {"US": "derogation_art49"}, "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2023/1795, Art. 1", "detail_contains": "leaves open whether it covers the data transferred"}
+    },
+    {
+      "id": "us-derogation-with-a-certification-that-does-not-cover-the-data",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"processing": {"includes_hr_data": true, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "mechanisms": {"US": "derogation_art49"}, "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "does not cover the transfer as recorded"}
+    },
+    {
+      "id": "us-no-mechanism-with-a-recorded-certification",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"processing": {"includes_hr_data": false, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "record the mechanism as dpf and confirm that the certification covers the data transferred"}
+    },
+    {
+      "id": "us-adequacy-with-a-recorded-certification",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"processing": {"includes_hr_data": false, "includes_non_hr_data": true}, "transfers": {"destinations": ["US"], "mechanisms": {"US": "adequacy"}, "dpf_certified": {"US": true}, "dpf_covers_non_hr_data": {"US": true}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": null, "detail_contains": "the input records an active certification of the importer on that list"}
+    },
+    {
+      "id": "us-sub-processor-derogation-with-a-certification-for-the-data-transferred",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"processing": {"includes_hr_data": false, "includes_non_hr_data": true}, "subprocessors": [{"name": "Example Support Inc", "country": "US", "transfer_mechanism": "derogation_art49", "dpf_certified": true, "dpf_covers_non_hr_data": true}]},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": "Commission Implementing Decision (EU) 2023/1795, Art. 1", "rule": "transfer.subprocessor.example_support_inc"}
+    },
+    {
+      "id": "canada-derogation-scope-not-recorded",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"transfers": {"destinations": ["CA"], "mechanisms": {"CA": "derogation_art49"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Decision 2002/2/EC, Art. 1", "detail_contains": "because Art. 49(1) applies only in the absence of an adequacy decision"}
+    },
+    {
+      "id": "canada-dpf-scope-not-recorded",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"transfers": {"destinations": ["CA"], "mechanisms": {"CA": "dpf"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Decision 2002/2/EC, Art. 1", "detail_contains": "covers only organisations in the United States and cannot carry this transfer"}
+    },
+    {
+      "id": "israel-derogation-scope-not-recorded",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"transfers": {"destinations": ["IL"], "mechanisms": {"IL": "derogation_art49"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Decision 2011/61/EU, Art. 1(1)", "detail_contains": "because Art. 49(1) applies only in the absence of an adequacy decision"}
+    },
+    {
+      "id": "israel-dpf-scope-not-recorded",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"transfers": {"destinations": ["IL"], "mechanisms": {"IL": "dpf"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Decision 2011/61/EU, Art. 1(1)", "detail_contains": "covers only organisations in the United States and cannot carry this transfer"}
+    },
+    {
+      "id": "japan-derogation-scope-not-recorded",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"transfers": {"destinations": ["JP"], "mechanisms": {"JP": "derogation_art49"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2019/419, Art. 1", "detail_contains": "because Art. 49(1) applies only in the absence of an adequacy decision"}
+    },
+    {
+      "id": "japan-dpf-scope-not-recorded",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"transfers": {"destinations": ["JP"], "mechanisms": {"JP": "dpf"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2019/419, Art. 1", "detail_contains": "covers only organisations in the United States and cannot carry this transfer"}
+    },
+    {
+      "id": "korea-derogation-scope-not-recorded",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"transfers": {"destinations": ["KR"], "mechanisms": {"KR": "derogation_art49"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2022/254, Art. 1", "detail_contains": "because Art. 49(1) applies only in the absence of an adequacy decision"}
+    },
+    {
+      "id": "korea-dpf-scope-not-recorded",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"transfers": {"destinations": ["KR"], "mechanisms": {"KR": "dpf"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2022/254, Art. 1", "detail_contains": "covers only organisations in the United States and cannot carry this transfer"}
+    },
+    {
+      "id": "korea-occasional-derogation-scope-not-recorded",
+      "source": {"celex": "32016R0679", "pinpoint": "GDPR Art. 49(1), first subparagraph", "quote": "In the absence of an adequacy decision pursuant to Article 45(3), or of appropriate safeguards pursuant to Article 46, including binding corporate rules, a transfer or a set of transfers of personal data to a third country or an international organisation shall take place only on one of the following conditions"},
+      "input": {"transfers": {"destinations": ["KR"], "mechanisms": {"KR": "derogation_art49"}, "occasional_and_not_repetitive": {"KR": true}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2022/254, Art. 1"}
+    },
+    {
+      "id": "japan-dpf-carve-out-applies",
+      "source": {"celex": "32023D1795", "pinpoint": "Implementing Decision (EU) 2023/1795, Art. 1", "quote": "the United States ensures an adequate level of protection for personal data transferred from the Union to organisations in the United States that are included in the ‘Data Privacy Framework List’"},
+      "input": {"transfers": {"destinations": ["JP"], "mechanisms": {"JP": "dpf"}, "scope_carve_out": {"JP": "applies"}}},
+      "expected": {"status": "MISSING", "severity": "HIGH", "cites": "Commission Implementing Decision (EU) 2023/1795, Art. 1", "detail_contains": "but it does not cover this importer: under Art. 1(2)"}
+    },
+    {
+      "id": "india-sccs-day-before-the-scc-decision",
+      "source": {"celex": "32021D0914", "pinpoint": "Implementing Decision (EU) 2021/914, Art. 4(1)", "quote": "This Decision shall enter into force on the twentieth day following that of its publication in the Official Journal of the European Union"},
+      "input": {"review_date": "2021-06-26", "transfers": {"destinations": ["IN"], "mechanisms": {"IN": "sccs"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": null, "detail_contains": "On the review date Implementing Decision (EU) 2021/914 was not yet in force", "impact_assessment_finding": true}
+    },
+    {
+      "id": "india-sccs-first-day-of-the-scc-decision",
+      "source": {"celex": "32021D0914", "pinpoint": "Implementing Decision (EU) 2021/914, Art. 4(1)", "quote": "This Decision shall enter into force on the twentieth day following that of its publication in the Official Journal of the European Union"},
+      "input": {"review_date": "2021-06-27", "transfers": {"destinations": ["IN"], "mechanisms": {"IN": "sccs"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": null, "detail_contains": "Clauses concluded before 27 September 2021", "impact_assessment_finding": true}
+    },
+    {
+      "id": "india-sccs-last-day-of-the-earlier-clauses",
+      "source": {"celex": "32021D0914", "pinpoint": "Implementing Decision (EU) 2021/914, Art. 4(4)", "quote": "Contracts concluded before 27 September 2021 on the basis of Decision 2001/497/EC or Decision 2010/87/EU shall be deemed to provide appropriate safeguards within the meaning of Article 46(1) of Regulation (EU) 2016/679 until 27 December 2022"},
+      "input": {"review_date": "2022-12-27", "transfers": {"destinations": ["IN"], "mechanisms": {"IN": "sccs"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": null, "detail_contains": "counted as appropriate safeguards until 27 December 2022", "impact_assessment_finding": true}
+    },
+    {
+      "id": "india-sccs-day-after-the-earlier-clauses",
+      "source": {"celex": "32021D0914", "pinpoint": "Implementing Decision (EU) 2021/914, Art. 4(4)", "quote": "Contracts concluded before 27 September 2021 on the basis of Decision 2001/497/EC or Decision 2010/87/EU shall be deemed to provide appropriate safeguards within the meaning of Article 46(1) of Regulation (EU) 2016/679 until 27 December 2022"},
+      "input": {"review_date": "2022-12-28", "transfers": {"destinations": ["IN"], "mechanisms": {"IN": "sccs"}}},
+      "expected": {"status": "NEEDS_REVIEW", "severity": "LOW", "cites": null, "detail_contains": "Commission Implementing Decision (EU) 2021/914", "impact_assessment_finding": true}
+    },
+    {
+      "id": "european-patent-organisation-sub-processor",
+      "source": {"celex": "32025D1382", "pinpoint": "Implementing Decision (EU) 2025/1382, recital 7", "quote": "The Organisation has its seat in Munich"},
+      "input": {"subprocessors": [{"name": "Example Records Office", "country": "EPO", "transfer_mechanism": "adequacy"}]},
+      "expected": {"status": "PRESENT", "severity": "LOW", "cites": "Commission Implementing Decision (EU) 2025/1382, Art. 1", "rule": "transfer.subprocessor.example_records_office", "detail_contains": "is recorded as part of an international organisation"}
     }
   ]
 }

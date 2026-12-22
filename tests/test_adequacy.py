@@ -276,6 +276,175 @@ class ReviewDate(unittest.TestCase):
         self.assertTrue(relies_on_art46_safeguard("US", "bcr", review_date=date(2023, 7, 9)))
 
 
+def _transfer(country: str, mechanism: str | None, review_date: str, **transfers):
+    """The direct transfer finding for one destination."""
+    fragment = {"review_date": review_date, "transfers": {"destinations": [country], **transfers}}
+    if mechanism:
+        fragment["transfers"]["mechanisms"] = {country: mechanism}
+    return next(f for f in check_transfers(_dpa(fragment)) if f.rule_id == f"transfer.{country.lower()}")
+
+
+class UnitedKingdomBeforeItsDecision(unittest.TestCase):
+    # Regression: until 27 June 2021 every GB transfer was MISSING, although recital 12 of Implementing
+    # Decision (EU) 2021/1772 says that Union law applied there until 31 December 2020 and recital 288 and
+    # footnote 79 refer to an interim provision after that.
+    def test_no_mechanism_changes_the_finding_while_union_law_applied(self) -> None:
+        expected = assess_transfer("GB", "none", review_date="2020-01-31")
+        self.assertEqual(expected[:2], ("PRESENT", "INFO"))
+        for mechanism in ("adequacy", "dpf", "derogation_art49", *SAFEGUARDS):
+            for review_date in ("2020-01-31", "2020-02-01", "2020-12-31"):
+                with self.subTest(mechanism=mechanism, review_date=review_date):
+                    self.assertEqual(assess_transfer("GB", mechanism, review_date=review_date), expected)
+        self.assertEqual(_transfer("GB", "sccs", "2020-12-31").citation, "GDPR Art. 44-46")
+
+    def test_the_interim_period_is_a_review_state_for_every_mechanism(self) -> None:
+        for mechanism in ("adequacy", "none", "dpf", "derogation_art49", *SAFEGUARDS):
+            for review_date in ("2021-01-01", "2021-06-27"):
+                with self.subTest(mechanism=mechanism, review_date=review_date):
+                    status, severity, detail = assess_transfer("GB", mechanism, review_date=review_date)
+                    self.assertEqual(status, "NEEDS_REVIEW")
+                    self.assertEqual(severity, "MEDIUM" if mechanism in SAFEGUARDS else "HIGH")
+                    self.assertIn("Article 782 of the EU-UK Trade and Cooperation Agreement", detail)
+                    self.assertFalse(relies_on_art46_safeguard("GB", mechanism, review_date=date.fromisoformat(review_date)))
+        self.assertIn("covered the transfer on the review date", _transfer("GB", "none", "2021-01-01").remediation)
+        dpa = _dpa(
+            {
+                "review_date": "2021-01-01",
+                "transfers": {
+                    "destinations": ["GB"], "mechanisms": {"GB": "bcr"}, "transfer_impact_assessment": False
+                },
+            }
+        )
+        self.assertIn(("transfers", "transfer_impact_assessment"), rule_facts(dpa, "transfer.gb"))
+
+    def test_the_decision_applies_from_its_adoption(self) -> None:
+        detail = assess_transfer("GB", "adequacy", review_date="2021-06-28")[2]
+        self.assertNotIn("Article 782", detail)
+        self.assertIn("it stood before", detail)
+
+
+class UnitedStatesBeforeTheDpfDecision(unittest.TestCase):
+    # Regression: the finding for US/adequacy advised recording dpf on dates when the DPF decision did not apply.
+    def test_the_advice_follows_the_review_date(self) -> None:
+        for review_date, dpf_advice, shield in (
+            ("2020-07-15", False, True), ("2020-07-16", False, False), ("2023-07-09", False, False),
+            ("2023-07-10", True, False),
+        ):
+            with self.subTest(review_date=review_date):
+                finding = _transfer("US", "adequacy", review_date)
+                for text in (finding.detail, finding.remediation):
+                    self.assertEqual("as dpf" in text, dpf_advice, text)
+                    self.assertEqual("did not yet apply, so it does not cover" in text, not dpf_advice, text)
+                    self.assertEqual("(EU) 2016/1250" in text, shield, text)
+
+    def test_the_dates_match_the_dpf_decision(self) -> None:
+        text = snapshot_text("32023D1795")
+        self.assertIn("judgment of 16 July 2020 in Case C-311/18", text)
+        self.assertIn("Commission Implementing Decision (EU) 2016/1250 of 12 July 2016", text)
+
+
+class SccsByReviewDate(unittest.TestCase):
+    # Regression: SCCs were attributed to Implementing Decision (EU) 2021/914 on dates before it was in force.
+    ACT = "Commission Implementing Decision (EU) 2021/914"
+    ROUTES = (
+        ("IN", {}),
+        ("US", {}),
+        ("CH", {}),
+        ("BR", {}),
+        ("CA", {}),
+        ("CA", {"recipient_type": {"CA": "public_body"}}),
+        ("GB", {}),
+    )
+
+    def test_before_it_was_in_force_no_finding_names_it_as_the_source_of_the_clauses(self) -> None:
+        for country, facts in self.ROUTES:
+            with self.subTest(country=country, facts=facts):
+                before = _transfer(country, "sccs", "2021-06-26", **facts)
+                for text in (before.citation, before.remediation, before.detail):
+                    self.assertNotIn(self.ACT, text)
+                self.assertIn("Implementing Decision (EU) 2021/914 was not yet in force", before.detail)
+                self.assertIn("Decision 2001/497/EC or 2010/87/EU", before.detail)
+                self.assertIn(self.ACT, _transfer(country, "sccs", "2021-06-27", **facts).detail)
+        self.assertEqual(_transfer("IN", "sccs", "2021-06-26").citation, "GDPR Art. 44, 46(2)(c)")
+
+    def test_the_note_on_the_earlier_clauses_ends_with_their_last_day(self) -> None:
+        note = "counted as appropriate safeguards until 27 December 2022"
+        for review_date, expected in (
+            ("2021-06-26", False), ("2021-06-27", True), ("2022-12-27", True), ("2022-12-28", False),
+        ):
+            with self.subTest(review_date=review_date):
+                self.assertEqual(note in assess_transfer("IN", "sccs", review_date=review_date)[2], expected)
+
+    def test_other_transfers_get_no_note(self) -> None:
+        for country, mechanism, review_date in (
+            ("IN", "bcr", "2021-06-26"), ("DE", "sccs", "2021-06-26"), ("GB", "sccs", "2020-12-31"),
+            ("IN", "sccs", None),
+        ):
+            with self.subTest(country=country, mechanism=mechanism, review_date=review_date):
+                detail = assess_transfer(country, mechanism, review_date=review_date)[2]
+                self.assertNotIn("2001/497/EC", detail)
+
+
+class RecordedCertification(unittest.TestCase):
+    # Regression: a DPF certification recorded beside another mechanism was denied by the finding.
+    CERTIFIED = {"dpf_certified": True, "dpf_covers_hr_data": True, "dpf_covers_non_hr_data": True}
+
+    def test_no_finding_denies_a_recorded_certification(self) -> None:
+        for mechanism in ("none", "adequacy", "derogation_art49", *SAFEGUARDS):
+            with self.subTest(mechanism=mechanism):
+                detail = assess_transfer("US", mechanism, **self.CERTIFIED)[2]
+                self.assertIn("records an active certification of the importer", detail)
+                self.assertNotIn("records no certification", detail)
+                finding = _transfer("US", mechanism, "2026-11-14", **{k: {"US": True} for k in self.CERTIFIED})
+                self.assertIn("certification", finding.remediation)
+                self.assertIn("dpf", finding.remediation)
+
+    def test_a_certification_never_clears_another_mechanism(self) -> None:
+        for mechanism in ("none", "adequacy", "derogation_art49", *SAFEGUARDS):
+            with self.subTest(mechanism=mechanism):
+                self.assertNotEqual(assess_transfer("US", mechanism, **self.CERTIFIED)[0], "PRESENT")
+
+    def test_a_certification_for_only_part_of_the_data_says_so_beside_a_safeguard(self) -> None:
+        detail = assess_transfer(
+            "US", "sccs", dpf_certified=True, dpf_covers_non_hr_data=True, includes_hr_data=True, includes_non_hr_data=True
+        )[2]
+        self.assertIn("but not for all the data recorded as transferred", detail)
+
+    def test_the_flags_are_read_only_for_the_united_states_while_the_decision_applies(self) -> None:
+        for country, mechanism, review_date in (
+            ("US", "sccs", "2023-07-09"), ("US", "derogation_art49", "2023-07-09"), ("US", "none", "2023-07-09"),
+            ("US", "adequacy", "2023-07-09"), ("IN", "sccs", None), ("IN", "derogation_art49", None), ("CH", "none", None),
+        ):
+            with self.subTest(country=country, mechanism=mechanism, review_date=review_date):
+                self.assertEqual(
+                    assess_transfer(country, mechanism, review_date=review_date, **self.CERTIFIED),
+                    assess_transfer(country, mechanism, review_date=review_date),
+                )
+
+
+class OpenScopeWithAnotherMechanism(unittest.TestCase):
+    # Regression: the dpf or a derogation recorded where a scope condition is open was judged as if the
+    # destination had no adequacy decision, against Art. 49(1) and the README.
+    def test_the_remediation_points_back_to_the_decision(self) -> None:
+        for code, decision in ADEQUACY.items():
+            if not decision.conditions:
+                continue
+            for mechanism, alternative in (
+                ("derogation_art49", "which Art. 49(1) derogation applies"), ("dpf", "record an Art. 46 safeguard"),
+            ):
+                with self.subTest(country=code, mechanism=mechanism):
+                    finding = _transfer(code, mechanism, TABLE_AS_OF)
+                    self.assertEqual((finding.status, finding.severity), ("NEEDS_REVIEW", "HIGH"))
+                    self.assertIn(decision.act, finding.remediation)
+                    self.assertIn(alternative, finding.remediation)
+
+    def test_a_failed_condition_says_why_the_decision_does_not_carry_the_transfer(self) -> None:
+        finding = _transfer("CA", "derogation_art49", TABLE_AS_OF, recipient_type={"CA": "public_body"})
+        self.assertEqual((finding.status, finding.severity), ("MISSING", "HIGH"))
+        self.assertIn("Commission Decision 2002/2/EC", finding.detail)
+        self.assertIn("it does not cover this importer", finding.detail)
+
+
 class TableIntegrity(unittest.TestCase):
     def test_every_entry_cites_a_snapshotted_decision(self) -> None:
         for decision in (*ADEQUACY.values(), DPF_ADEQUACY):
@@ -362,6 +531,11 @@ class InputFactsGraphAndSchema(unittest.TestCase):
         self.assertNotIn(("transfers", "recipient_type", "CH"), rule_facts(dpa, "transfer.ch"))
         no_decision = _dpa({"review_date": "2026-11-14", "transfers": {"destinations": ["IN"]}})
         self.assertNotIn(("review_date",), rule_facts(no_decision, "transfer.in"))
+        # The SCCs are read against the review date wherever the country lies outside the EEA.
+        no_decision["transfers"]["mechanisms"] = {"IN": "sccs"}
+        self.assertIn(("review_date",), rule_facts(no_decision, "transfer.in"))
+        no_decision["subprocessors"] = [{"name": "Example Support Ltd", "country": "IN", "transfer_mechanism": "sccs"}]
+        self.assertIn(("review_date",), rule_facts(no_decision, "transfer.subprocessor.example_support_ltd"))
 
     def test_the_graph_draws_the_european_patent_organisation_as_an_organisation(self) -> None:
         dpa = _dpa({"transfers": {"destinations": ["EPO"], "mechanisms": {"EPO": "adequacy"}}})
@@ -377,16 +551,39 @@ class InputFactsGraphAndSchema(unittest.TestCase):
         edge = next(edge for edge in graph["edges"] if edge["edge_id"] == "processor-direct-to-gb")
         self.assertEqual(edge["control_refs"], ["transfer.gb", "transfer.impact_assessment"])
 
-    def test_the_schema_accepts_the_european_patent_organisation_only_as_a_destination(self) -> None:
+    def test_the_graph_draws_a_sub_processor_that_is_an_international_organisation_as_one(self) -> None:
+        # Regression: the contract refused EPO as a sub-processor's country, so a transfer to the European
+        # Patent Organisation could be recorded only under its seat country, inside the EEA.
+        dpa = _dpa(
+            {
+                "subprocessors": [
+                    {"name": "Example Records Office", "country": "EPO", "transfer_mechanism": "sccs"},
+                    {"name": "Example Support Ltd", "country": "EPO"},
+                ]
+            }
+        )
+        graph = build_transfer_evidence_graph(dpa, build_packet(dpa))
+        node = next(node for node in graph["nodes"] if node["label"] == "EPO")
+        self.assertEqual((node["kind"], node["eea"]), ("international_organisation", False))
+        findings = {finding.rule_id: finding for finding in check_transfers(dpa)}
+        for rule in ("transfer.subprocessor.example_records_office", "transfer.subprocessor.example_support_ltd"):
+            with self.subTest(rule=rule):
+                self.assertEqual((findings[rule].status, findings[rule].severity), ("PRESENT", "LOW"))
+                self.assertIn("international organisation, the European Patent Organisation (EPO)", findings[rule].detail)
+                self.assertNotIn("processes data in EPO", findings[rule].detail)
+
+    def test_the_schema_accepts_the_european_patent_organisation_as_a_destination_and_a_sub_processor(self) -> None:
         schema = json_schema()
         transfers = schema["properties"]["transfers"]["properties"]
         self.assertEqual(transfers["destinations"]["items"]["pattern"], "^([A-Z]{2}|EPO)$")
         self.assertEqual(transfers["recipient_type"]["propertyNames"]["pattern"], "^([A-Z]{2}|EPO)$")
         entry = schema["properties"]["subprocessors"]["items"]["properties"]
-        self.assertEqual(entry["country"]["pattern"], "^[A-Z]{2}$")
+        self.assertEqual(entry["country"]["pattern"], "^([A-Z]{2}|EPO)$")
         self.assertEqual(schema["properties"]["review_date"]["format"], "date")
-        sub_processor = _dpa({"subprocessors": [{"name": "Example Office", "country": "EPO"}]})
-        self.assertTrue(violations(sub_processor))
+        for country, valid in (("EPO", True), ("epo", False), ("WHO", False)):
+            with self.subTest(country=country):
+                sub_processor = _dpa({"subprocessors": [{"name": "Example Office", "country": country}]})
+                self.assertEqual(violations(sub_processor) == [], valid)
         self.assertTrue(violations(_dpa({"transfers": {"destinations": ["epo"]}})))
 
 

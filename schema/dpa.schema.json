@@ -30,7 +30,7 @@
       ]
     },
     "review_date": {
-      "description": "The date the transfers are assessed on, as YYYY-MM-DD. The transfer rules read each adequacy decision as it applied on that date: before the date it applies from or after its last day of validity it does not cover the transfer, and before an amendment that changed its scope or validity the transfer goes to review, because the tool models only the decision as last amended. Null or omitted reads the decisions as the adequacy table states them (checks.TABLE_AS_OF). A date after that table date gets a note that later Commission acts are not reflected. A date before 25 May 2018, when the GDPR began to apply (Art. 99(2) GDPR), gets a note on every transfer finding that Directive 95/46/EC governed the transfer and is not modelled; the state does not change.",
+      "description": "The date the transfers are assessed on, as YYYY-MM-DD. The transfer rules read each adequacy decision as it applied on that date: before the date it applies from or after its last day of validity it does not cover the transfer, and before an amendment that changed its scope or validity the transfer goes to review, because the tool models only the decision as last amended. For the United Kingdom, a date up to 31 December 2020 is one on which Union law still applied there, and a later one before its decision goes to review. For sccs outside the EEA the rules also read the date against the decision on standard contractual clauses, Implementing Decision (EU) 2021/914: before 27 June 2021 it was not yet in force, and until 27 December 2022 clauses of the earlier decisions could still count; the finding says so. Null or omitted reads the decisions as the adequacy table states them (checks.TABLE_AS_OF). A date after that table date gets a note that later Commission acts are not reflected. A date before 25 May 2018, when the GDPR began to apply (Art. 99(2) GDPR), gets a note on every transfer finding that Directive 95/46/EC governed the transfer and is not modelled; the state does not change.",
       "type": [
         "string",
         "null"
@@ -39,7 +39,7 @@
       "format": "date"
     },
     "processing": {
-      "description": "The processing details GDPR Art. 28(3) requires the DPA to set out. Read by the processing.* rules.",
+      "description": "The processing details GDPR Art. 28(3) requires the DPA to set out. Read by the processing.* rules. Art. 28(3), first sentence, also requires the contract to set out the obligations and rights of the controller: the input has no key for them and no rule checks them.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -102,14 +102,14 @@
           }
         },
         "includes_non_hr_data": {
-          "description": "Whether non-HR personal data is transferred; null or omitted when the DPA does not say. Read for a dpf transfer: the importer's certification must cover the data transferred.",
+          "description": "Whether non-HR personal data is transferred; null or omitted when the DPA does not say. Read for a dpf transfer, and for any other transfer to the United States whose importer is recorded as certified: the certification must cover the data transferred.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "includes_hr_data": {
-          "description": "Whether HR data from the employment context is transferred; null or omitted when the DPA does not say. Read for a dpf transfer: the importer's certification must cover the data transferred.",
+          "description": "Whether HR data from the employment context is transferred; null or omitted when the DPA does not say. Read for a dpf transfer, and for any other transfer to the United States whose importer is recorded as certified: the certification must cover the data transferred.",
           "type": [
             "boolean",
             "null"
@@ -144,7 +144,7 @@
           ]
         },
         "subprocessor_authorization": {
-          "description": "Art. 28(2): \"specific\" (prior specific written authorisation), \"general\" (general written authorisation) or \"none\". Rule subprocessor.authorization: \"none\", null or omitted is MISSING.",
+          "description": "Art. 28(2): \"specific\" (prior specific written authorisation), \"general\" (general written authorisation) or \"none\". Rule subprocessor.authorization: \"none\", null or omitted is MISSING. The input does not record whether, under a general authorisation, the processor must inform the controller of intended changes and give it the opportunity to object; the finding asks to confirm it.",
           "type": [
             "string",
             "null"
@@ -206,7 +206,7 @@
           ]
         },
         "timing": {
-          "description": "The notice period as the DPA words it, e.g. \"without undue delay\". The rule passes only wording that contains \"undue delay\" or \"without delay\"; other wording goes to review.",
+          "description": "The notice period as the DPA words it, e.g. \"without undue delay\". The rule passes only wording that says \"without undue delay\" or \"without delay\"; other wording, such as \"with undue delay\" or a number of hours alone, goes to review. Where the wording also states a time limit, the finding asks to confirm that the limit does not allow a later notice.",
           "type": [
             "string",
             "null"
@@ -234,9 +234,9 @@
             "pattern": "\\S"
           },
           "country": {
-            "description": "Upper-case ISO 3166-1 alpha-2 code of the country where it processes the data, e.g. \"US\" (the United Kingdom is \"GB\", Greece is \"GR\").",
+            "description": "Upper-case ISO 3166-1 alpha-2 code of the country where it processes the data, e.g. \"US\" (the United Kingdom is \"GB\", Greece is \"GR\"), or \"EPO\" when the sub-processor is the European Patent Organisation, an international organisation. The tool has a code only for the European Patent Organisation. A transfer to another international organisation (GDPR Art. 44) is not checked, for a direct destination or a sub-processor; do not record it under its seat country.",
             "type": "string",
-            "pattern": "^[A-Z]{2}$",
+            "pattern": "^([A-Z]{2}|EPO)$",
             "not": {
               "enum": [
                 "EL",
@@ -272,21 +272,21 @@
             ]
           },
           "dpf_certified": {
-            "description": "For a dpf mechanism: the sub-processor is actively certified on the Data Privacy Framework List.",
+            "description": "Read for a dpf mechanism and, while the DPF decision applies, for a United States importer on any mechanism: the sub-processor is actively certified on the Data Privacy Framework List.",
             "type": [
               "boolean",
               "null"
             ]
           },
           "dpf_covers_non_hr_data": {
-            "description": "For a dpf mechanism: the sub-processor's DPF certification covers non-HR data.",
+            "description": "Read with dpf_certified: the sub-processor's DPF certification covers non-HR data.",
             "type": [
               "boolean",
               "null"
             ]
           },
           "dpf_covers_hr_data": {
-            "description": "For a dpf mechanism: the sub-processor's DPF certification covers HR data.",
+            "description": "Read with dpf_certified: the sub-processor's DPF certification covers HR data.",
             "type": [
               "boolean",
               "null"
@@ -344,7 +344,7 @@
       "additionalProperties": false,
       "properties": {
         "destinations": {
-          "description": "Upper-case ISO 3166-1 alpha-2 codes of every country the processor transfers personal data to directly, and \"EPO\" for the European Patent Organisation, an international organisation; each is checked (rule transfer.<country>). Record [] when there are none.",
+          "description": "Upper-case ISO 3166-1 alpha-2 codes of every country the processor transfers personal data to directly, and \"EPO\" for the European Patent Organisation, an international organisation; each is checked (rule transfer.<country>). Record [] when there are none. The tool has a code only for the European Patent Organisation. A transfer to another international organisation (GDPR Art. 44) is not checked, for a direct destination or a sub-processor; do not record it under its seat country.",
           "type": "array",
           "items": {
             "type": "string",
@@ -399,7 +399,7 @@
           }
         },
         "dpf_certified": {
-          "description": "For a dpf mechanism, per destination: the importer is actively certified on the Data Privacy Framework List.",
+          "description": "Per destination: the importer is actively certified on the Data Privacy Framework List. Read for a dpf mechanism and, while the DPF decision applies, for a United States importer on any mechanism.",
           "type": [
             "object",
             "null"
@@ -423,7 +423,7 @@
           }
         },
         "dpf_covers_non_hr_data": {
-          "description": "For a dpf mechanism, per destination: the importer's DPF certification covers non-HR data.",
+          "description": "Per destination: the importer's DPF certification covers non-HR data. Read with dpf_certified.",
           "type": [
             "object",
             "null"
@@ -447,7 +447,7 @@
           }
         },
         "dpf_covers_hr_data": {
-          "description": "For a dpf mechanism, per destination: the importer's DPF certification covers HR data.",
+          "description": "Per destination: the importer's DPF certification covers HR data. Read with dpf_certified.",
           "type": [
             "object",
             "null"
