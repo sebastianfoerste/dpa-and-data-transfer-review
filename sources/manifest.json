@@ -430,6 +430,7 @@
   ],
   "texts_consulted": [
     {
+      "id": "62018CJ0311",
       "title": "Judgment of the Court (Grand Chamber) of 16 July 2020, Case C-311/18",
       "url": "https://publications.europa.eu/resource/celex/62018CJ0311",
       "retrieved_at": "2026-10-14T11:19:04Z",
@@ -439,6 +440,7 @@
       "use": "cited for the transfer impact assessment; not snapshotted"
     },
     {
+      "id": "EDPB-Guidelines-2-2018",
       "title": "EDPB Guidelines 2/2018 on derogations of Article 49 under Regulation 2016/679, adopted on 25 May 2018",
       "url": "https://www.edpb.europa.eu/system/files/documents/files/file1/edpb_guidelines_2_2018_derogations_en.pdf",
       "retrieved_at": "2026-10-14T11:18:11Z",
@@ -448,6 +450,7 @@
       "use": "cited in the Art. 49 derogation findings; not snapshotted"
     },
     {
+      "id": "EDPB-Recommendations-01-2020",
       "title": "EDPB Recommendations 01/2020 on measures that supplement transfer tools to ensure compliance with the EU level of protection of personal data, version 2.0, adopted on 18 June 2021",
       "url": "https://www.edpb.europa.eu/system/files/documents/2021-06/edpb_recommendations_202001vo.2.0_supplementarymeasurestransferstools_en.pdf",
       "retrieved_at": "2026-10-14T11:17:55Z",
@@ -457,6 +460,7 @@
       "use": "cited in the SCC, Art. 46 safeguard and transfer impact assessment findings; not snapshotted"
     },
     {
+      "id": "CCPA",
       "title": "California Consumer Privacy Act of 2018, Cal. Civ. Code §§ 1798.100(d) and 1798.140(ag), text effective 1 January 2025 as posted by the California Privacy Protection Agency",
       "url": "https://cppa.ca.gov/regulations/pdf/ccpa_statute.pdf",
       "retrieved_at": "2026-10-14T11:18:38Z",
@@ -464,6 +468,38 @@
       "pinpoints_checked": "§ 1798.100(d) (agreement with a service provider); § 1798.140(ag)(1) (definition of service provider)",
       "kind": "statute (agency-posted text; leginfo.legislature.ca.gov refused the request with HTTP 403)",
       "use": "citation of the CCPA check; not snapshotted"
+    },
+    {
+      "id": "32023D2061",
+      "title": "European Council Decision (EU) 2023/2061 of 22 September 2023 establishing the composition of the European Parliament (OJ L 238, 27.9.2023, p. 114)",
+      "url": "https://publications.europa.eu/resource/celex/32023D2061",
+      "retrieved_at": "2026-12-22T08:42:08Z",
+      "sha256": "7b9a203c0e8deeaacdf930bfad92aad15e97639508a4560d913449708b16f40b",
+      "pinpoints_checked": "Article 3 (names the 27 Member States)",
+      "kind": "European Council decision",
+      "use": "the EEA list (EEA in src/dpa_review/checks.py); not snapshotted",
+      "eea_states": ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"]
+    },
+    {
+      "id": "01994A0103(01)-20251206",
+      "title": "Agreement on the European Economic Area, consolidated text of 6 December 2025 (a documentation text without legal effect)",
+      "url": "https://publications.europa.eu/resource/celex/01994A0103%2801%29-20251206",
+      "retrieved_at": "2026-12-22T08:42:21Z",
+      "sha256": "3854b8f66d813aa185e6c73a23c56e48e993be8d7da1415c9a01d46f5811c5ba",
+      "pinpoints_checked": "Article 2(b) (the EFTA States are Iceland, the Principality of Liechtenstein and the Kingdom of Norway)",
+      "kind": "international agreement",
+      "use": "the EEA list (EEA in src/dpa_review/checks.py); not snapshotted",
+      "eea_states": ["IS", "LI", "NO"]
+    },
+    {
+      "id": "22018D1022",
+      "title": "Decision of the EEA Joint Committee No 154/2018 of 6 July 2018 amending Annex XI and Protocol 37 to the EEA Agreement (OJ L 183, 19.7.2018, p. 23)",
+      "url": "https://publications.europa.eu/resource/celex/22018D1022",
+      "retrieved_at": "2026-12-22T08:42:10Z",
+      "sha256": "60ae3b646a1e76bd7511e2d2183c431dce802f72185ba026f3ca05961ed52f17",
+      "pinpoints_checked": "Article 1, adaptation (b) (in Regulation (EU) 2016/679, 'Member State(s)' includes the EFTA States)",
+      "kind": "decision of the EEA Joint Committee",
+      "use": "the EFTA States on the EEA list; not snapshotted"
     }
   ]
 }

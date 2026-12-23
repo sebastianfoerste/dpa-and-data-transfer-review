@@ -9,6 +9,13 @@
     "high_open": 3,
     "medium_open": 0
   },
+  "source_dpa_sha256": "176ca22e5fa9b8ace3d44b08992dbf5da6a566ddb2a3b29d67f2f150acff73bc",
+  "reference_data": {
+    "adequacy_table_as_of": "2026-11-14",
+    "adequacy_decisions": 17,
+    "eea_list_as_of": "2026-12-22",
+    "eea_states": 30
+  },
   "disclaimer": "This is an automated first-pass review packet generated from a checklist of deterministic rules. It is not legal advice, does not create a lawyer-client relationship, and must be reviewed by a qualified lawyer before any decision. All data in the bundled example is synthetic.",
   "findings": [
     {
@@ -18,7 +25,8 @@
       "severity": "HIGH",
       "status": "MISSING",
       "detail": "The DPA does not flow the same data-protection obligations down to sub-processors.",
-      "remediation": "Add a clause imposing the same data protection obligations as set out in the DPA on every sub-processor (Art. 28(4))."
+      "remediation": "Add a clause imposing the same data protection obligations as set out in the DPA on every sub-processor (Art. 28(4)).",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "transfer.subprocessor.support_tools_llc",
@@ -27,7 +35,8 @@
       "severity": "HIGH",
       "status": "MISSING",
       "detail": "Support Tools LLC processes data in US. Transfer to US has no recorded Chapter V basis: no Art. 45 adequacy decision (including the EU-US Data Privacy Framework), Art. 46 safeguard or Art. 49 derogation is recorded.",
-      "remediation": "Record an Art. 45 adequacy basis or an Art. 46 safeguard for Support Tools LLC in US."
+      "remediation": "Record an Art. 45 adequacy basis or an Art. 46 safeguard for Support Tools LLC in US.",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "transfer.us",
@@ -36,7 +45,8 @@
       "severity": "HIGH",
       "status": "MISSING",
       "detail": "Transfer to US has no recorded Chapter V basis: no Art. 45 adequacy decision (including the EU-US Data Privacy Framework), Art. 46 safeguard or Art. 49 derogation is recorded.",
-      "remediation": "Record an Art. 45 adequacy basis or an Art. 46 safeguard for US."
+      "remediation": "Record an Art. 45 adequacy basis or an Art. 46 safeguard for US.",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "art28.assist_data_subject_requests",
@@ -45,7 +55,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Clause 'Assistance with data-subject rights requests' is present in the DPA.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "art28.assist_security_breach",
@@ -54,7 +65,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Clause 'Assistance with security, breach, DPIA obligations' is present in the DPA.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "art28.audit_and_inspection_rights",
@@ -63,7 +75,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Clause 'Audit and inspection rights' is present in the DPA.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "art28.confidentiality_commitment",
@@ -72,7 +85,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Clause 'Confidentiality commitment for authorised persons' is present in the DPA.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "art28.delete_or_return_on_termination",
@@ -81,7 +95,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Clause 'Deletion or return of data on termination' is present in the DPA.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "art28.process_on_documented_instructions",
@@ -90,7 +105,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Clause 'Processing only on documented instructions' is present in the DPA.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "art28.security_measures_art32",
@@ -99,7 +115,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Clause 'Security of processing (technical & organisational measures)' is present in the DPA.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "breach.processor_notifies",
@@ -108,7 +125,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Processor notifies controller; timing recorded as 'without undue delay'.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "subprocessor.authorization",
@@ -117,7 +135,8 @@
       "severity": "HIGH",
       "status": "PRESENT",
       "detail": "Sub-processor authorisation is 'general'. The input does not record whether the DPA obliges the processor to inform the controller of any intended changes concerning the addition or replacement of other processors and gives the controller the opportunity to object to such changes (Art. 28(2)); confirm it.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "processing.data_subjects",
@@ -126,7 +145,8 @@
       "severity": "MEDIUM",
       "status": "PRESENT",
       "detail": "Categories of data subjects are listed: customer end users.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "processing.data_types",
@@ -135,7 +155,8 @@
       "severity": "MEDIUM",
       "status": "PRESENT",
       "detail": "The types of personal data are listed: account data, usage logs, support correspondence.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "processing.duration",
@@ -144,7 +165,8 @@
       "severity": "MEDIUM",
       "status": "PRESENT",
       "detail": "The DPA specifies the duration of the processing.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "processing.nature_and_purpose",
@@ -153,7 +175,8 @@
       "severity": "MEDIUM",
       "status": "PRESENT",
       "detail": "The DPA specifies the nature and purpose of the processing.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "processing.subject_matter",
@@ -162,7 +185,8 @@
       "severity": "MEDIUM",
       "status": "PRESENT",
       "detail": "The DPA specifies the subject matter of the processing.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "ccpa.service_provider_terms",
@@ -171,7 +195,8 @@
       "severity": "LOW",
       "status": "PRESENT",
       "detail": "Service-provider / contractor terms restricting sale and retention are present.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "transfer.jp",
@@ -180,7 +205,8 @@
       "severity": "LOW",
       "status": "PRESENT",
       "detail": "JP benefits from an adequacy decision (Art. 45(1); Commission Implementing Decision (EU) 2019/419 of 23 January 2019, Art. 1). Its Article 1 covers only personal data transferred to personal information handling business operators in Japan subject to the Act on the Protection of Personal Information as complemented by the Supplementary Rules set out in its Annex I, and Article 1(2) excludes, to the extent of the purposes it lists, press organisations, persons engaged in professional writing, universities and other organisations or groups aimed at academic studies, religious bodies and political bodies. Conditions met: under Art. 1(1) and recitals 32 and 33, the importer must be a personal information handling business operator subject to the Act on the Protection of Personal Information (recorded: recipient_type \"private_commercial\"); under Art. 1(2), the importer must fall within none of the categories of Art. 1(2)(a) to (e) (press organisations, persons engaged in professional writing, academic organisations, religious bodies and political bodies, each to the extent of the purposes listed there) (recorded: scope_carve_out \"none\"). Interpretation: recital 32 excludes the government and administrative agencies at central and local level from the definition of a personal information handling business operator, and recital 33 reads 'business' to include not-for-profit activities; the tool reads a private commercial organisation and a non-profit as business operators and a public body as not covered.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "transfer.subprocessor.analytics_kk",
@@ -189,7 +215,8 @@
       "severity": "LOW",
       "status": "PRESENT",
       "detail": "Analytics KK processes data in JP. JP benefits from an adequacy decision (Art. 45(1); Commission Implementing Decision (EU) 2019/419 of 23 January 2019, Art. 1). Its Article 1 covers only personal data transferred to personal information handling business operators in Japan subject to the Act on the Protection of Personal Information as complemented by the Supplementary Rules set out in its Annex I, and Article 1(2) excludes, to the extent of the purposes it lists, press organisations, persons engaged in professional writing, universities and other organisations or groups aimed at academic studies, religious bodies and political bodies. Conditions met: under Art. 1(1) and recitals 32 and 33, the importer must be a personal information handling business operator subject to the Act on the Protection of Personal Information (recorded: recipient_type \"private_commercial\"); under Art. 1(2), the importer must fall within none of the categories of Art. 1(2)(a) to (e) (press organisations, persons engaged in professional writing, academic organisations, religious bodies and political bodies, each to the extent of the purposes listed there) (recorded: scope_carve_out \"none\"). Interpretation: recital 32 excludes the government and administrative agencies at central and local level from the definition of a personal information handling business operator, and recital 33 reads 'business' to include not-for-profit activities; the tool reads a private commercial organisation and a non-profit as business operators and a public body as not covered.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     },
     {
       "rule_id": "transfer.fr",
@@ -198,7 +225,8 @@
       "severity": "INFO",
       "status": "PRESENT",
       "detail": "FR is within the EEA; no Chapter V transfer mechanism required.",
-      "remediation": ""
+      "remediation": "",
+      "citation_status": "VERIFY"
     }
   ]
 }

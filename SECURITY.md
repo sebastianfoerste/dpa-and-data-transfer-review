@@ -3,6 +3,11 @@
 `dpa-review` is a gate: a pipeline reads its exit code as a review decision. Anything that makes it
 report a better review state than the rules decide is therefore a security issue here, not only a bug.
 
+`dpa-review-diff` is never a gate. It compares two packets that `dpa-review` wrote and exits `0` whatever
+they say, so a pipeline must not read its exit code as a review decision. It refuses a packet whose review
+state or summary does not follow from its findings, but it cannot detect an edit that keeps the packet
+consistent. Only a new review of the DPA description shows what the rules decide.
+
 ## Supported versions
 
 There are no releases yet. Only the latest commit on `main` is supported, and fixes land there.
@@ -14,6 +19,8 @@ There are no releases yet. Only the latest commit on `main` is supported, and fi
   type or value that the rules read as "clause present" or as "not a transfer".
 - **A failure that exits 0, 1 or 2** instead of 3, so that a pipeline would read a crash or an unread
   input as a review state.
+- **A packet that contradicts itself and is compared anyway:** `dpa-review-diff` accepts a packet whose stated
+  review state does not follow from its findings.
 - Anything that makes the package use the network, run code taken from its input, or write
   outside the `--out` directory.
 

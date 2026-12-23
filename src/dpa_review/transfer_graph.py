@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from typing import Any
 
 from dpa_review.checks import (
@@ -11,6 +10,8 @@ from dpa_review.checks import (
     INTERNATIONAL_ORGANISATIONS,
     destination_facts,
     recorded_review_date,
+    reference_data,
+    reference_data_line,
     relies_on_art46_safeguard,
     subprocessor_facts,
     subprocessor_country,
@@ -21,14 +22,9 @@ from dpa_review.checks import (
     transfer_destinations,
     transfer_mechanisms,
 )
-from dpa_review.review import OPEN_STATUSES, ReviewPacket
+from dpa_review.review import OPEN_STATUSES, ReviewPacket, canonical_sha256
 
 SCHEMA = "dpa-review.transfer-evidence-graph.v1"
-
-
-def _canonical_sha256(payload: Any) -> str:
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def _node_id(kind: str, label: str) -> str:
@@ -267,14 +263,16 @@ def build_transfer_evidence_graph(
         "edges": ordered_edges,
         "weakest_links": weakest_links,
         "remediation_queue": remediation_queue,
-        "source_dpa_sha256": _canonical_sha256(dpa),
+        # Part of the payload, so graph_sha256 changes when a list the transfer rules read is checked again.
+        "reference_data": reference_data(),
+        "source_dpa_sha256": canonical_sha256(dpa),
         "review_gate": (
             "The graph is a deterministic reviewer aid. It does not validate a "
             "transfer mechanism, approve a sub-processor, or execute a transfer."
         ),
         "external_actions_allowed": False,
     }
-    return {**payload, "graph_sha256": _canonical_sha256(payload)}
+    return {**payload, "graph_sha256": canonical_sha256(payload)}
 
 
 def _mermaid_label(value: str) -> str:
@@ -291,6 +289,7 @@ def render_transfer_evidence_graph(graph: dict[str, Any]) -> str:
         f"- Blocked edges: {graph['summary']['blocked_edges']}",
         f"- Review edges: {graph['summary']['review_edges']}",
         f"- Graph SHA-256: `{graph['graph_sha256']}`",
+        f"- {reference_data_line(graph['reference_data'])}",
         "- External actions: disabled",
         "",
         "## Transfer chain",

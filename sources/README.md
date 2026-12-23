@@ -48,6 +48,14 @@ Rules:
 Some citations rest on texts outside the Official Journal: the judgment in
 Case C-311/18, EDPB Guidelines 2/2018 and Recommendations 01/2020, and the
 California Civil Code sections of the CCPA check. `manifest.json` lists them
-under `texts_consulted` with the URL, retrieval time, SHA-256 of the file as
-received and the passages checked. They are not stored here. EDPB guidance is
-guidance, not law.
+under `texts_consulted` with an id, the URL, retrieval time, SHA-256 of the
+file as received and the passages checked. They are not stored here. EDPB
+guidance is guidance, not law.
+
+The EEA list in `checks.py` rests on three texts listed there as well: European
+Council Decision (EU) 2023/2061, whose Article 3 names the 27 Member States, the
+EEA Agreement, whose Article 2(b) names the EFTA States, and Decision of the EEA
+Joint Committee No 154/2018, which incorporated the GDPR into that Agreement.
+`eea_states` records which country codes rest on a text, and `EEA_AS_OF` is the
+date they were read. A file under `oj/` is part of the full re-check whose date
+is `TABLE_AS_OF`; these texts were read on another date, so they are not stored.

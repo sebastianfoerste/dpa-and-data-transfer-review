@@ -13,6 +13,8 @@ import hashlib
 from pathlib import PurePath
 from typing import Any
 
+from dpa_review.checks import reference_data
+from dpa_review.citations import citation_fields
 from dpa_review.facts import key_lines, line_of, rule_facts
 from dpa_review.register import Review
 from dpa_review.review import OPEN_STATUSES
@@ -79,13 +81,14 @@ def sarif_log(reviews: list[Review], version: str) -> dict[str, Any]:
         for finding in review.packet.findings:
             if finding.status not in OPEN_STATUSES:
                 continue
+            citation = {"citation": finding.citation, **citation_fields(finding.rule_id, finding.citation)}
             if finding.rule_id not in rules:
                 rules[finding.rule_id] = {
                     "id": finding.rule_id,
                     "name": finding.rule_id,
                     "shortDescription": {"text": finding.title},
                     "helpUri": f"{INFORMATION_URI}/blob/main/docs/rules.md",
-                    "properties": {"citation": finding.citation},
+                    "properties": citation,
                 }
             facts = rule_facts(review.dpa or {}, finding.rule_id)
             line = line_of(lines, facts[0]) if facts and lines else 1
@@ -104,7 +107,7 @@ def sarif_log(reviews: list[Review], version: str) -> dict[str, Any]:
             result["properties"] = {
                 "severity": finding.severity,
                 "status": finding.status,
-                "citation": finding.citation,
+                **citation,
                 "review_state": review.packet.review_state,
             }
             results.append(result)
@@ -126,6 +129,7 @@ def sarif_log(reviews: list[Review], version: str) -> dict[str, Any]:
                     }
                 },
                 "results": results,
+                "properties": {"reference_data": reference_data()},
             }
         ],
     }

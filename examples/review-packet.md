@@ -42,4 +42,8 @@ Checks: 21, present 18, missing 3, needs-review 0, open high 3, open medium 0
 
 ---
 
+Citation status: 0 of 21 citations are marked `VERIFIED`. Check the others against the primary source before relying on them.
+
+Reference data: adequacy table as at 2026-11-14 (17 decisions), EEA list as at 2026-12-22 (30 states). The dates record the last comparison with the sources and imply no legal sign-off.
+
 _This is an automated first-pass review packet generated from a checklist of deterministic rules. It is not legal advice, does not create a lawyer-client relationship, and must be reviewed by a qualified lawyer before any decision. All data in the bundled example is synthetic._
