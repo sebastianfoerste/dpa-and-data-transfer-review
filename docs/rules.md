@@ -36,7 +36,7 @@ Each rule has an entry in [`src/dpa_review/citations.py`](../src/dpa_review/cita
 | `VERIFY` | No such check is recorded. Check the citation against the primary source before relying on it. |
 | `VERIFY_PINPOINT` | The source is right, but the article, paragraph or section it names still has to be checked. |
 
-Only the repository owner sets `VERIFIED`. A record applies to the exact citation text. The transfer rules cite other provisions for each transfer basis, so their citations are recorded one by one, and a citation that changes later falls back to the status of its rule. The tests that compare the adequacy table with its snapshots set no status.
+Only the repository owner sets `VERIFIED` or `VERIFY_PINPOINT`. A record applies to the exact citation text. The transfer rules cite other provisions for each transfer basis, so their citations are recorded one by one, and a citation that changes later falls back to the status of its rule. The tests that compare the adequacy table with its snapshots set no status.
 
 The texts to check each citation against, as recorded in [`sources/manifest.json`](../sources/manifest.json):
 

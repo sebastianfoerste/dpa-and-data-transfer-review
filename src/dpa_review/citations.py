@@ -8,7 +8,8 @@ One entry per rule id, with one of three statuses:
 - VERIFY_PINPOINT: the source is right, but the article, paragraph or section it names still has to be
   checked.
 
-Every rule starts at VERIFY, and only the repository owner adds a VerifiedCitation. A record applies to the
+Every rule starts at VERIFY, and only the repository owner adds a VerifiedCitation or sets VERIFY_PINPOINT.
+A record applies to the
 exact text a finding prints: a transfer rule cites other provisions for each transfer basis, so its
 citations are recorded one by one, and a citation that changes later falls back to the status of its rule.
 
