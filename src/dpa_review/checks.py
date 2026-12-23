@@ -16,12 +16,18 @@ from typing import Any, Callable, Mapping
 
 # --- Reference data (kept small, explicit, and citeable) ---------------------
 
-# EEA member states (data transfers within the EEA are not "third country" transfers).
+# EEA member states (data transfers within the EEA are not "third country" transfers): the 27 Member
+# States named in Article 3 of European Council Decision (EU) 2023/2061, and the EFTA States of Article
+# 2(b) of the EEA Agreement. In the GDPR as incorporated into that Agreement, "Member State(s)" includes
+# the EFTA States (Decision of the EEA Joint Committee No 154/2018, Article 1, adaptation (b)).
+# sources/manifest.json records the texts and which codes rest on each ("eea_states").
 EEA = {
     "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU",
     "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES",
     "SE", "IS", "LI", "NO",
 }
+# The date those texts were read.
+EEA_AS_OF = "2026-12-22"
 
 
 _MONTHS = (
@@ -1086,6 +1092,30 @@ def check_breach_notification(dpa: dict) -> list[Finding]:
 
 # --- Chapter V international transfers (Art. 44-49) ---------------------------
 
+def reference_data() -> dict[str, Any]:
+    """The dates and sizes of the lists the transfer rules read, printed in every output.
+
+    The table date is TABLE_AS_OF, on which the adequacy table was last checked as a whole. A DPF finding
+    also names ADEQUACY_VERIFIED_ON, the date the EUR-Lex record of that one decision was read.
+    """
+    return {
+        "adequacy_table_as_of": TABLE_AS_OF,
+        "adequacy_decisions": len(ADEQUACY) + 1,  # the DPF decision is DPF_ADEQUACY, off the list
+        "eea_list_as_of": EEA_AS_OF,
+        "eea_states": len(EEA),
+    }
+
+
+def reference_data_line(data: dict[str, Any]) -> str:
+    """reference_data() as one sentence for a Markdown output."""
+    return (
+        f"Reference data: adequacy table as at {data['adequacy_table_as_of']} "
+        f"({data['adequacy_decisions']} decisions), EEA list as at {data['eea_list_as_of']} "
+        f"({data['eea_states']} states). The dates record the last comparison with the sources and imply no "
+        "legal sign-off."
+    )
+
+
 def table_age(today: date) -> dict[str, Any]:
     """How old the adequacy table is on `today`. The caller reads the clock, never the rules."""
     as_of = date.fromisoformat(TABLE_AS_OF)
@@ -1093,7 +1123,7 @@ def table_age(today: date) -> dict[str, Any]:
         "table_as_of": TABLE_AS_OF,
         "today": today.isoformat(),
         "age_days": (today - as_of).days,
-        "decisions": len(ADEQUACY) + 1,  # the DPF decision is DPF_ADEQUACY, off the list
+        "decisions": reference_data()["adequacy_decisions"],
     }
 
 
