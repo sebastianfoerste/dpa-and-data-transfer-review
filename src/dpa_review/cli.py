@@ -32,7 +32,7 @@ from dpa_review.checks import InvalidInputError
 from dpa_review.contract import ContractError, schema_text, validate
 from dpa_review.facts import key_lines, line_of
 from dpa_review.register import Problem, Review, render_summary, summary, worst_state
-from dpa_review.review import build_packet, render_markdown
+from dpa_review.review import build_packet, packet_json, render_markdown
 from dpa_review.sarif import sarif_log
 from dpa_review.transfer_graph import (
     build_transfer_evidence_graph,
@@ -50,7 +50,7 @@ FAIL_THRESHOLD = {"needs_review": 1, "blocked": 2, "never": 4}
 STDIN = "-"
 
 
-class _ArgumentParser(argparse.ArgumentParser):
+class ReviewArgumentParser(argparse.ArgumentParser):
     """argparse exits 2 on a usage error, which would read as BLOCKED; exit 3 instead."""
 
     def error(self, message: str):  # type: ignore[override]
@@ -80,18 +80,18 @@ def _read(path: str) -> str:
         raise ValueError(f"{path} is not valid UTF-8 text: {exc.reason}") from exc
 
 
-def _parse(text: str, path: str) -> dict:
+def parse_object(text: str, path: str) -> dict:
     try:
-        dpa = json.loads(text)
+        data = json.loads(text)
     except json.JSONDecodeError as exc:
         raise ValueError(
             f"{path} is not valid JSON: {exc.msg} (line {exc.lineno}, column {exc.colno})"
         ) from exc
-    if not isinstance(dpa, dict):
+    if not isinstance(data, dict):
         raise ValueError(
-            f"{path} must contain a JSON object at the top level, got {type(dpa).__name__}"
+            f"{path} must contain a JSON object at the top level, got {type(data).__name__}"
         )
-    return dpa
+    return data
 
 
 def _review(source: str) -> Review:
@@ -99,7 +99,7 @@ def _review(source: str) -> Review:
     review = Review(source=source)
     try:
         review.text = _read(source)
-        review.dpa = _parse(review.text, _name(source))
+        review.dpa = parse_object(review.text, _name(source))
         validate(review.dpa)
     except ContractError as exc:
         lines = key_lines(review.text)
@@ -139,9 +139,7 @@ def _write_packet(review: Review, out_dir: Path) -> None:
     packet = review.packet
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "review-packet.md").write_text(render_markdown(packet), encoding="utf-8")
-    (out_dir / "review-packet.json").write_text(
-        json.dumps(packet.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    (out_dir / "review-packet.json").write_text(packet_json(packet), encoding="utf-8")
     (out_dir / "transfer-evidence-graph.json").write_text(
         json.dumps(review.graph, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -173,7 +171,7 @@ def _exit_code(state: str | None, fail_on: str) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = _ArgumentParser(
+    parser = ReviewArgumentParser(
         prog="dpa-review",
         description="Deterministic DPA and data-transfer review.",
         epilog="Exit codes: 2 BLOCKED, 1 NEEDS_REVIEW, 0 CLEARED_FOR_REVIEW, 3 no review state decided "
@@ -259,7 +257,7 @@ def _run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         elif reviews[0].packet is None:
             pass  # no review state was decided: nothing to print, the errors are on stderr
         elif args.format == "json":
-            print(json.dumps(reviews[0].packet.to_dict(), indent=2, ensure_ascii=False))
+            sys.stdout.write(packet_json(reviews[0].packet))
         else:
             print(render_markdown(reviews[0].packet))
     return exit_code

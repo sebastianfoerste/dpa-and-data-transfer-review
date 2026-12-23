@@ -1,35 +1,61 @@
 # dpa-and-data-transfer-review
 
 [![CI](https://github.com/sebastianfoerste/dpa-and-data-transfer-review/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sebastianfoerste/dpa-and-data-transfer-review/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-Deterministic, cited GDPR Art. 28 + Chapter V transfer checks; produces a review packet with a visible review state and a gating exit code. Not legal advice; data is synthetic.
+**Repeatable, cited first-pass DPA review:** the recurring GDPR Art. 28 and Chapter V transfer checks run the same way every time, so a lawyer's time goes to the judgement calls.
 
 **Public-safety posture:** synthetic DPA facts only, cited source provenance, visible review state, a lawyer review gate, and no legal advice.
-
-> **If you don't code:** scroll to [What the demo produces](#what-the-demo-produces). The repository ships a sample output you can read in the browser: a cited checklist with a clear review state. The point is not the code; it is whether the legal review is structured, cited, reviewable, and testable.
 
 ![Terminal rendering of the full make demo output: the BLOCKED review packet for the synthetic sample DPA](docs/demo.png)
 
 *The complete, unedited terminal output of `make demo` on the bundled synthetic DPA, rendered as an image. The last line is make reporting the CLI's gating exit code `2` (`BLOCKED`). The image renders [`docs/demo.txt`](docs/demo.txt), the captured text, which `make test` checks against the live output.*
 
-## Why this exists
+## Who it's for
 
-Vendor and DPA review is high-volume, repetitive, and easy to do inconsistently. Every miss, a sub-processor in a third country with no transfer mechanism, no flow-down of obligations, or a missing breach-notification clause, is a real exposure. This encodes the recurring GDPR Article 28 and Chapter V checks as deterministic rules with citations, so the routine checks are applied the same way every time and a lawyer's time goes to the judgement calls.
+- **In-house privacy and legal teams** with a steady flow of vendor, customer, and sub-processor DPAs (for example at a scaling AI SaaS company) who want the routine checks applied consistently, with a citation on every finding.
+- **Privacy operations and legal engineering teams** that need a gate, not just a report: a `BLOCKED` packet exits with code `2`, so it can stop a workflow rather than merely warn.
+- **Teams evaluating legal automation** who want to inspect the rules, citations, and tests themselves instead of taking quality claims on trust.
 
-The thesis is the same one that runs through my other repositories: **legal AI and legal automation quality should be measured and reviewable, not asserted.**
+**Not for:** legal advice, autonomous approval, or reading free-text contracts. It works on a structured JSON description of a DPA, and even the best outcome, `CLEARED_FOR_REVIEW`, still requires a lawyer's sign-off.
 
-## Run it
+## Try it now
+
+There is no hosted playground. The fastest way in needs no code and no install: the repository ships a complete sample run, generated from a synthetic DPA with three planted defects, that you can read in the browser.
+
+- [`examples/review-packet.md`](examples/review-packet.md): the cited checklist, the review state (`BLOCKED`), and a remediation for each open finding ([JSON](examples/review-packet.json)).
+- [`examples/transfer-evidence-graph.md`](examples/transfer-evidence-graph.md): the transfer chain from controller to processor, sub-processors, and destination countries as a diagram, with its weakest links and a remediation queue routed to reviewer roles ([JSON](examples/transfer-evidence-graph.json)).
+- [`data/sample_dpa.json`](data/sample_dpa.json): the synthetic input both were generated from.
+
+[What the demo produces](#what-the-demo-produces) walks through the result, and the [Quick start](#quick-start) regenerates it on your machine.
+
+## Quick start
+
+Needs Python 3.10+ and `make`. Nothing else to install: standard library only, no network or model calls.
 
 ```bash
 git clone https://github.com/sebastianfoerste/dpa-and-data-transfer-review
 cd dpa-and-data-transfer-review
-make install   # Python 3.10+, no third-party dependencies, standard library only
+make install   # no third-party dependencies, standard library only
 make test      # deterministic unit tests
 make demo      # prints the packet and writes it, plus the transfer evidence graph, to examples/ (md + json)
 make table-age # how old the adequacy table is; --max-age-days N exits 1 when it is older
 ```
 
 `make demo` runs end to end, offline and deterministically, against the synthetic DPA in `data/sample_dpa.json`. Because the sample is blocked, the CLI exits `2` and `make` then reports the recipe as failed with `Error 2`: that is make passing on the gating exit code, not a crash. `make test` fails if the committed files in `examples/` or the excerpt below drift from what `make demo` produces.
+
+To review your own DPA, describe it in a JSON file that follows the [input contract](docs/input-format.md) (`data/sample_dpa.json` is an example; there is no PDF or free-text import), then run the command the `demo` target wraps:
+
+```bash
+PYTHONPATH=src python3 -m dpa_review.cli --input path/to/your-dpa.json --out path/to/output
+```
+
+## Why this exists
+
+Vendor and DPA review is high-volume, repetitive, and easy to do inconsistently. Every miss, a sub-processor in a third country with no transfer mechanism, no flow-down of obligations, or a missing breach-notification clause, is a real exposure. This encodes the recurring GDPR Article 28 and Chapter V checks as deterministic rules with citations, so the routine checks are applied the same way every time and a lawyer's time goes to the judgement calls.
+
+The thesis is the same one that runs through my other repositories: **legal AI and legal automation quality should be measured and reviewable, not asserted.**
 
 ## What the demo produces
 
@@ -66,6 +92,16 @@ affected transfer edge, and routes the required evidence to a named lawyer role.
 Fix the three defects in the input (add the flow-down clause, and record SCCs for the direct US transfer and for the US sub-processor), record the transfer impact assessment that SCCs then require, and the packet drops to `NEEDS_REVIEW`: the SCC transfers still go to a lawyer for review. A test asserts exactly this transition.
 
 The CLI also reviews a directory of DPAs as a register (`--input vendors/`), prints SARIF 2.1.0 for code scanning (`--format sarif`), and runs as a [GitHub Action](docs/github-action.md) that fails a check when a DPA is `BLOCKED`.
+
+### Compare the packets after a redline
+
+`dpa-review-diff` compares two `review-packet.json` files and lists the rules that were opened, closed or changed in status or severity, with both review states and the SHA-256 of both sources:
+
+```bash
+dpa-review-diff --before first/review-packet.json --after second/review-packet.json --out diff
+```
+
+The diff decides no review state and is never a gate: it exits `0` when it was written and `3` when it was not, for example because a packet's review state does not follow from its findings. A closed rule does not show that the DPA was remedied. [`docs/packet-diff.md`](docs/packet-diff.md) explains the output and shows the sample DPA compared with [`data/sample_dpa_redline.json`](data/sample_dpa_redline.json).
 
 ## AI SaaS legal-team use case
 
@@ -104,7 +140,9 @@ For a `dpf` transfer, the input records the importer's DPF List entry as `dpf_ce
 
 A transfer mechanism is one of `none`, `adequacy`, `sccs`, `bcr`, `public_bodies_instrument` (Art. 46(2)(a)), `sa_standard_clauses` (Art. 46(2)(d)), `code_of_conduct` (Art. 46(2)(e)), `certification` (Art. 46(2)(f)), `authorised_clauses` (Art. 46(3)(a)), `administrative_arrangement` (Art. 46(3)(b)), `dpf` or `derogation_art49`.
 
-Reference data (EEA members, adequacy decisions, valid mechanisms) is explicit and citeable in [`src/dpa_review/checks.py`](src/dpa_review/checks.py). Every adequacy decision on the list rests on its Official Journal text, snapshotted with its URL, retrieval date and SHA-256 under [`sources/`](sources/); tests check each decision's number, date, Official Journal reference and operative provision against the snapshot. On 2026-11-14 every snapshot was re-fetched unchanged and no later adequacy act was found; `make table-age` reports how old that check is. [`docs/rules.md`](docs/rules.md#reference-data) prints the table, and [`docs/chapter-v-decisions.md`](docs/chapter-v-decisions.md) records the transfer decisions and their sources. Decisions are adopted, amended and challenged after that date, so re-check the decision before relying on a result.
+Each rule records whether its citation has been checked against the primary source: `VERIFIED` (with the date and the source URL), `VERIFY` or `VERIFY_PINPOINT`. Every rule is at `VERIFY` today. Only the repository owner sets `VERIFIED` or `VERIFY_PINPOINT`. The status is in the [rule catalogue](docs/rules.md#citation-status), the JSON packet (`citation_status`) and the SARIF log, and it changes no review state or exit code.
+
+Reference data (EEA members, adequacy decisions, valid mechanisms) is explicit and citeable in [`src/dpa_review/checks.py`](src/dpa_review/checks.py). Every adequacy decision on the list rests on its Official Journal text, snapshotted with its URL, retrieval date and SHA-256 under [`sources/`](sources/); tests check each decision's number, date, Official Journal reference and operative provision against the snapshot. On 2026-11-14 every snapshot was re-fetched unchanged and no later adequacy act was found; `make table-age` reports how old that check is. The EEA list was compared on 2026-12-22 with European Council Decision (EU) 2023/2061, which names the 27 EU Member States, and with the EEA Agreement. Every packet, register summary, SARIF log and transfer evidence graph names the dates of both lists. [`docs/rules.md`](docs/rules.md#reference-data) prints them with their sources, and [`docs/chapter-v-decisions.md`](docs/chapter-v-decisions.md) records the transfer decisions and their sources. Decisions are adopted, amended and challenged after these dates, so re-check the decision before relying on a result.
 
 DPF litigation: the General Court dismissed the action against the DPF decision in Latombe v Commission (T-553/23) on 3 September 2025, and the appeal, Case C-703/25 P, is pending. On 14 November 2026 the Publications Office's Cellar held only the notice of appeal (CELEX 62025CN0703) and no judgment, order or Opinion in the case; the Court's own register was not read.
 
@@ -118,6 +156,7 @@ DPF litigation: the General Court dismissed the action against the DPF decision 
 ```
 src/dpa_review/
   checks.py   # the rules and the adequacy table: each rule maps a feature of the DPA to a citation + severity
+  citations.py # the citation status of each rule and the texts to check it against
   review.py   # engine: runs the rules, decides the review state, renders the packet
   transfer_graph.py # transfer-chain evidence graph and weakest-link analysis
   contract.py # the input contract, checked before any rule runs
@@ -125,11 +164,13 @@ src/dpa_review/
   register.py # reviews a directory of DPAs and summarises the register
   sarif.py    # SARIF 2.1.0 output
   cli.py      # python -m dpa_review.cli --input data/sample_dpa.json --out examples
+  diff.py     # dpa-review-diff: what changed between two review packets
   table_age.py # dpa-review-table-age: how old the adequacy table is
 action.yml               # the GitHub Action, run by scripts/github_action.py
 schema/dpa.schema.json   # the input contract as JSON Schema
 sources/                 # Official Journal snapshots of the adequacy decisions, with their manifest
 data/sample_dpa.json     # synthetic DPA with three planted defects
+data/sample_dpa_redline.json # the same DPA after a redline, for the packet diff
 examples/                # committed sample output (md + json), checked by tests/test_examples.py
 docs/demo.txt            # captured `make demo` output that docs/demo.png renders, also checked there
 tests/                   # deterministic tests, standard-library unittest
@@ -139,6 +180,7 @@ tests/                   # deterministic tests, standard-library unittest
 
 - [`docs/rules.md`](docs/rules.md): every rule, citation and severity.
 - [`docs/input-format.md`](docs/input-format.md) and [`schema/dpa.schema.json`](schema/dpa.schema.json): the input contract.
+- [`docs/packet-diff.md`](docs/packet-diff.md): how to compare two packets after a redline.
 - [`docs/chapter-v-decisions.md`](docs/chapter-v-decisions.md): the transfer decisions and their sources.
 - [`docs/conformance.md`](docs/conformance.md): synthetic fixtures with their expected review state and exit code.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): citation corrections welcome.

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from dpa_review.checks import Finding, recorded_text, run_all_checks
+from dpa_review.checks import Finding, recorded_text, reference_data, reference_data_line, run_all_checks
+from dpa_review.citations import VERIFIED, citation_fields, verified_citation
 from dpa_review.facts import evidence_for
 
 DISCLAIMER = (
@@ -19,12 +22,19 @@ DISCLAIMER = (
 OPEN_STATUSES = {"MISSING", "NEEDS_REVIEW"}
 
 
+def canonical_sha256(payload: Any) -> str:
+    """The SHA-256 of a JSON value, whatever its key order and white space."""
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
 @dataclass
 class ReviewPacket:
     title: str
     review_state: str            # BLOCKED | NEEDS_REVIEW | CLEARED_FOR_REVIEW
     summary: dict[str, int]
     findings: list[Finding]
+    source_dpa_sha256: str       # canonical_sha256 of the DPA description
     # rule_id -> the clauses and quotes the input records for the facts that rule read.
     evidence: dict[str, list[dict[str, str]]] = field(default_factory=dict)
 
@@ -33,18 +43,20 @@ class ReviewPacket:
             "title": self.title,
             "review_state": self.review_state,
             "summary": self.summary,
+            "source_dpa_sha256": self.source_dpa_sha256,
+            "reference_data": reference_data(),
             "disclaimer": DISCLAIMER,
             "findings": [self._finding_dict(f) for f in self.findings],
         }
 
     def _finding_dict(self, finding: Finding) -> dict[str, Any]:
-        data = finding.to_dict()
+        data = {**finding.to_dict(), **citation_fields(finding.rule_id, finding.citation)}
         if finding.rule_id in self.evidence:
             data["evidence"] = self.evidence[finding.rule_id]
         return data
 
 
-def _summarise(findings: list[Finding]) -> dict[str, int]:
+def summarise(findings: list[Finding]) -> dict[str, int]:
     summary = {
         "total": len(findings),
         "present": 0,
@@ -68,7 +80,7 @@ def _summarise(findings: list[Finding]) -> dict[str, int]:
     return summary
 
 
-def _decide_state(summary: dict[str, int]) -> str:
+def decide_state(summary: dict[str, int]) -> str:
     # Any open HIGH finding blocks the packet from leaving review. Any other open finding
     # (MISSING or NEEDS_REVIEW, whatever its severity) needs a lawyer's judgement, as
     # docs/rules.md promises; only a packet with no open finding is cleared for review.
@@ -89,11 +101,23 @@ def build_packet(dpa: dict) -> ReviewPacket:
             f.rule_id,
         )
     )
-    summary = _summarise(findings)
-    state = _decide_state(summary)
+    summary = summarise(findings)
+    state = decide_state(summary)
     title = (recorded_text(dpa, "agreement") or "Data Processing Agreement") + " review packet"
     evidence = {f.rule_id: found for f in findings if (found := evidence_for(dpa, f.rule_id))}
-    return ReviewPacket(title=title, review_state=state, summary=summary, findings=findings, evidence=evidence)
+    return ReviewPacket(
+        title=title,
+        review_state=state,
+        summary=summary,
+        findings=findings,
+        source_dpa_sha256=canonical_sha256(dpa),
+        evidence=evidence,
+    )
+
+
+def packet_json(packet: ReviewPacket) -> str:
+    """The text of review-packet.json."""
+    return json.dumps(packet.to_dict(), indent=2, ensure_ascii=False) + "\n"
 
 
 _STATE_BANNER = {
@@ -118,6 +142,22 @@ def _source(packet: ReviewPacket, finding: Finding) -> str:
         text = f'{clause}: "{quote}"' if clause and quote else clause or f'"{quote}"'
         parts.append(_cell(text))
     return "<br>".join(parts) or "not recorded"
+
+
+def _citation(finding: Finding) -> str:
+    """The citation, with the date and source of its check against the primary source where one is recorded."""
+    record = verified_citation(finding.rule_id, finding.citation)
+    if record is None:
+        return finding.citation
+    return f"{finding.citation} (verified {record.verified_on}, [source]({record.source_url}))"
+
+
+def _citation_line(packet: ReviewPacket) -> str:
+    verified = sum(verified_citation(f.rule_id, f.citation) is not None for f in packet.findings)
+    line = f"Citation status: {verified} of {len(packet.findings)} citations are marked `{VERIFIED}`."
+    if verified < len(packet.findings):
+        line += " Check the others against the primary source before relying on them."
+    return line
 
 
 def render_markdown(packet: ReviewPacket) -> str:
@@ -152,7 +192,7 @@ def render_markdown(packet: ReviewPacket) -> str:
         lines.append("| --- | --- | --- | --- | --- |" + (" --- |" if sourced else ""))
         for f in open_findings:
             lines.append(
-                f"| {f.severity} | {_STATUS_MARK[f.status]} | {f.title} | {f.citation} | {f.remediation or 'n/a'} |"
+                f"| {f.severity} | {_STATUS_MARK[f.status]} | {f.title} | {_citation(f)} | {f.remediation or 'n/a'} |"
                 + (f" {_source(packet, f)} |" if sourced else "")
             )
         lines.append("")
@@ -163,11 +203,15 @@ def render_markdown(packet: ReviewPacket) -> str:
     lines.append("| --- | --- | --- | --- |" + (" --- |" if sourced else ""))
     for f in packet.findings:
         lines.append(
-            f"| {f.severity} | {_STATUS_MARK[f.status]} | {f.title} | {f.citation} |"
+            f"| {f.severity} | {_STATUS_MARK[f.status]} | {f.title} | {_citation(f)} |"
             + (f" {_source(packet, f)} |" if sourced else "")
         )
     lines.append("")
     lines.append("---")
+    lines.append("")
+    lines.append(_citation_line(packet))
+    lines.append("")
+    lines.append(reference_data_line(reference_data()))
     lines.append("")
     lines.append(f"_{DISCLAIMER}_")
     lines.append("")
