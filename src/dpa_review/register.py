@@ -11,7 +11,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
-from dpa_review.checks import SEVERITY_ORDER
+from dpa_review.checks import SEVERITY_ORDER, reference_data, reference_data_line
 from dpa_review.review import DISCLAIMER, OPEN_STATUSES, ReviewPacket
 
 SCHEMA = "dpa-review.register-summary.v1"
@@ -96,6 +96,7 @@ def summary(reviews: list[Review], exit_code: int) -> dict[str, Any]:
             for review in reviews
             if not review.packet
         ],
+        "reference_data": reference_data(),
         "disclaimer": DISCLAIMER,
     }
 
@@ -152,5 +153,5 @@ def render_summary(data: dict[str, Any]) -> str:
         for item in data["invalid_inputs"]:
             lines.append(f"| {_cell(item['source'])} | {'<br>'.join(_cell(error) for error in item['errors'])} |")
         lines.append("")
-    lines += ["---", "", f"_{data['disclaimer']}_", ""]
+    lines += ["---", "", reference_data_line(data["reference_data"]), "", f"_{data['disclaimer']}_", ""]
     return "\n".join(lines)

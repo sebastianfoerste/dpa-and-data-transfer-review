@@ -5,7 +5,8 @@
 - Review packet state: `BLOCKED`
 - Blocked edges: 5
 - Review edges: 0
-- Graph SHA-256: `e0eb860fe1221d4711acc4b2ac6e956d4a40d19b02af6fb80327510cb05ac9da`
+- Graph SHA-256: `dcfd0120606eb113cf417676d6ca28528c62543bff629dc1a99e6198b2ac050b`
+- Reference data: adequacy table as at 2026-11-14 (17 decisions), EEA list as at 2026-12-22 (30 states). The dates record the last comparison with the sources and imply no legal sign-off.
 - External actions: disabled
 
 ## Transfer chain

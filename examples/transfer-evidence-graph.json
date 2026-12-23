@@ -320,8 +320,14 @@
       "decision_state": "open"
     }
   ],
+  "reference_data": {
+    "adequacy_table_as_of": "2026-11-14",
+    "adequacy_decisions": 17,
+    "eea_list_as_of": "2026-12-22",
+    "eea_states": 30
+  },
   "source_dpa_sha256": "176ca22e5fa9b8ace3d44b08992dbf5da6a566ddb2a3b29d67f2f150acff73bc",
   "review_gate": "The graph is a deterministic reviewer aid. It does not validate a transfer mechanism, approve a sub-processor, or execute a transfer.",
   "external_actions_allowed": false,
-  "graph_sha256": "e0eb860fe1221d4711acc4b2ac6e956d4a40d19b02af6fb80327510cb05ac9da"
+  "graph_sha256": "dcfd0120606eb113cf417676d6ca28528c62543bff629dc1a99e6198b2ac050b"
 }

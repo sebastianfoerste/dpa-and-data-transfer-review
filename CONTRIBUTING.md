@@ -29,14 +29,21 @@ The adequacy table in `src/dpa_review/checks.py` rests only on Official Journal 
 
 `make table-age` reports how many days have passed since the table was last checked as a whole.
 
+The EEA list rests on the texts that `sources/manifest.json` lists with `eea_states`. When it changes, or is compared with its sources again, update those entries, `EEA_AS_OF` and the date in the README together, then run `make docs`, `make demo` and `make test`.
+
 Organisation names in structured synthetic data (`data/`, `examples/`, `tests/fixtures/`, `tests/adequacy_cases.json`) must be invented and listed in `tests/fictional_organisations.json`; `make test` fails on any other name.
 
 ## Adding a rule
 
 1. Add a check function in `src/dpa_review/checks.py` returning one or more `Finding`s, each with a citation and severity.
 2. Register it in `ALL_CHECKS`.
-3. Add a test in `tests/test_review.py` covering both the present and the missing case.
-4. Run `make test` and `make demo`.
+3. Add an entry to `RULE_CITATIONS` in `src/dpa_review/citations.py` that names the texts to check the citation against, by their id in `sources/manifest.json`. A new rule starts at `VERIFY`.
+4. Add a test in `tests/test_review.py` covering both the present and the missing case.
+5. Run `make docs`, `make demo` and `make test`.
+
+## Citation status
+
+`src/dpa_review/citations.py` records how far each rule's citation has been checked against the primary source. Only the repository owner sets `VERIFIED`: open a [citation correction](https://github.com/sebastianfoerste/dpa-and-data-transfer-review/issues/new?template=citation-correction.yml) for a citation you checked, with the passage you read. The owner records the check by adding a `VerifiedCitation` to the rule's entry, with the exact citation text, the date (`YYYY-MM-DD`) and the URL that `sources/manifest.json` lists for the text, updates the status sentence in the README, and then runs `make docs`, `make demo` and `make test`. A recorded check also appears in the printed packet, so the captured demo in `docs/` changes with it, and so does the README excerpt if the finding is open in the sample (see [Working on it](#working-on-it)). If the citation text changes later, the finding falls back to the status of its rule. Then remove the record, or check the new citation and replace it.
 
 ## Reporting an issue
 

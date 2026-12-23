@@ -91,6 +91,16 @@ affected transfer edge, and routes the required evidence to a named lawyer role.
 
 Fix the three defects in the input (add the flow-down clause, and record SCCs for the direct US transfer and for the US sub-processor), record the transfer impact assessment that SCCs then require, and the packet drops to `NEEDS_REVIEW`: the SCC transfers still go to a lawyer for review. A test asserts exactly this transition.
 
+### Compare the packets after a redline
+
+`dpa-review-diff` compares two `review-packet.json` files and lists the rules that were opened, closed or changed in status or severity, with both review states and the SHA-256 of both sources:
+
+```bash
+dpa-review-diff --before first/review-packet.json --after second/review-packet.json --out diff
+```
+
+The diff decides no review state and is never a gate: it exits `0` when it was written and `3` when it was not, for example because a packet's review state does not follow from its findings. A closed rule does not show that the DPA was remedied. [`docs/packet-diff.md`](docs/packet-diff.md) explains the output and shows the sample DPA compared with [`data/sample_dpa_redline.json`](data/sample_dpa_redline.json).
+
 ## AI SaaS legal-team use case
 
 A legal team or reviewer at an AI SaaS company can use this as a privacy review surface before signature:
@@ -128,7 +138,9 @@ For a `dpf` transfer, the input records the importer's DPF List entry as `dpf_ce
 
 A transfer mechanism is one of `none`, `adequacy`, `sccs`, `bcr`, `public_bodies_instrument` (Art. 46(2)(a)), `sa_standard_clauses` (Art. 46(2)(d)), `code_of_conduct` (Art. 46(2)(e)), `certification` (Art. 46(2)(f)), `authorised_clauses` (Art. 46(3)(a)), `administrative_arrangement` (Art. 46(3)(b)), `dpf` or `derogation_art49`.
 
-Reference data (EEA members, adequacy decisions, valid mechanisms) is explicit and citeable in [`src/dpa_review/checks.py`](src/dpa_review/checks.py). Every adequacy decision on the list rests on its Official Journal text, snapshotted with its URL, retrieval date and SHA-256 under [`sources/`](sources/); tests check each decision's number, date, Official Journal reference and operative provision against the snapshot. On 2026-11-14 every snapshot was re-fetched unchanged and no later adequacy act was found; `make table-age` reports how old that check is. [`docs/rules.md`](docs/rules.md#reference-data) prints the table, and [`docs/chapter-v-decisions.md`](docs/chapter-v-decisions.md) records the transfer decisions and their sources. Decisions are adopted, amended and challenged after that date, so re-check the decision before relying on a result.
+Each rule records whether its citation has been checked against the primary source: `VERIFIED` (with the date and the source URL), `VERIFY` or `VERIFY_PINPOINT`. Every rule is at `VERIFY` today. Only the repository owner sets `VERIFIED`. The status is in the [rule catalogue](docs/rules.md#citation-status), the JSON packet (`citation_status`) and the SARIF log, and it changes no review state or exit code.
+
+Reference data (EEA members, adequacy decisions, valid mechanisms) is explicit and citeable in [`src/dpa_review/checks.py`](src/dpa_review/checks.py). Every adequacy decision on the list rests on its Official Journal text, snapshotted with its URL, retrieval date and SHA-256 under [`sources/`](sources/); tests check each decision's number, date, Official Journal reference and operative provision against the snapshot. On 2026-11-14 every snapshot was re-fetched unchanged and no later adequacy act was found; `make table-age` reports how old that check is. The EEA list was compared on 2026-12-22 with European Council Decision (EU) 2023/2061, which names the 27 EU Member States, and with the EEA Agreement. Every packet, register summary, SARIF log and transfer evidence graph names the dates of both lists. [`docs/rules.md`](docs/rules.md#reference-data) prints them with their sources, and [`docs/chapter-v-decisions.md`](docs/chapter-v-decisions.md) records the transfer decisions and their sources. Decisions are adopted, amended and challenged after these dates, so re-check the decision before relying on a result.
 
 DPF litigation: the General Court dismissed the action against the DPF decision in Latombe v Commission (T-553/23) on 3 September 2025, and the appeal, Case C-703/25 P, is pending. On 14 November 2026 the Publications Office's Cellar held only the notice of appeal (CELEX 62025CN0703) and no judgment, order or Opinion in the case; the Court's own register was not read.
 
@@ -142,12 +154,15 @@ DPF litigation: the General Court dismissed the action against the DPF decision 
 ```
 src/dpa_review/
   checks.py   # the rules and the adequacy table: each rule maps a feature of the DPA to a citation + severity
+  citations.py # the citation status of each rule and the texts to check it against
   review.py   # engine: runs the rules, decides the review state, renders the packet
   transfer_graph.py # transfer-chain evidence graph and weakest-link analysis
   cli.py      # python -m dpa_review.cli --input data/sample_dpa.json --out examples
+  diff.py     # dpa-review-diff: what changed between two review packets
   table_age.py # dpa-review-table-age: how old the adequacy table is
 sources/                 # Official Journal snapshots of the adequacy decisions, with their manifest
 data/sample_dpa.json     # synthetic DPA with three planted defects
+data/sample_dpa_redline.json # the same DPA after a redline, for the packet diff
 examples/                # committed sample output (md + json), checked by tests/test_examples.py
 docs/demo.txt            # captured `make demo` output that docs/demo.png renders, also checked there
 tests/                   # deterministic tests, standard-library unittest
