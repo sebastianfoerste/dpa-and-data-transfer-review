@@ -125,10 +125,12 @@ class Outputs(unittest.TestCase):
             if "eea_states" in item:
                 self.assertIn(item["url"], catalogue)
 
-    def test_the_readme_names_both_dates(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn(f"The EEA list was compared on {EEA_AS_OF}", readme)
-        self.assertIn(f"as at {TABLE_AS_OF}", readme)
+    def test_the_readme_and_its_details_name_both_dates(self):
+        for path in ("README.md", "docs/readme-details.md"):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text(encoding="utf-8")
+                self.assertIn(f"The EEA list was compared on {EEA_AS_OF}", text)
+                self.assertIn(f"as at {TABLE_AS_OF}", text)
 
     def test_the_graph_hash_binds_to_the_dates(self):
         packet = build_packet(SAMPLE)
