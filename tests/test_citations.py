@@ -245,7 +245,7 @@ class Documentation(unittest.TestCase):
         )
 
     def test_the_readme_and_the_catalogue_state_the_current_status(self):
-        for path in ("README.md", "docs/rules.md"):
+        for path in ("README.md", "docs/readme-details.md", "docs/rules.md"):
             with self.subTest(path=path):
                 text = (ROOT / path).read_text(encoding="utf-8")
                 self.assertTrue(status_sentence() in text, f"{path} must say: {status_sentence()}")

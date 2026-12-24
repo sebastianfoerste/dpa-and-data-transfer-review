@@ -17,7 +17,7 @@ make test      # must pass before any PR
 make demo      # regenerate examples/ if rule output changed
 ```
 
-If a change alters rule output, run `make demo` and commit the regenerated `examples/` files (review packet and transfer evidence graph, md and json) in the same PR, and update the packet excerpt in the README, so the committed sample stays truthful. `make test` fails until they match. If the printed packet changes, also capture the real output with `make demo > docs/demo.txt 2>&1`, re-render `docs/demo.png` from that file with `python3 scripts/render_demo.py` (it needs Pillow, which the review itself never imports; never edit or mock up the image), and record both files with `sha256sum demo.txt demo.png > demo.sha256` in `docs/`. `make test` fails until the text matches the demo and the recorded hashes match both files.
+If a change alters rule output, run `make demo` and commit the regenerated `examples/` files (review packet and transfer evidence graph, md and json) in the same PR, and update the packet excerpt in [`docs/readme-details.md`](docs/readme-details.md#what-the-demo-produces), so the committed sample stays truthful. `make test` fails until they match. If the printed packet changes, also capture the real output with `make demo > docs/demo.txt 2>&1`, re-render `docs/demo.png` from that file with `python3 scripts/render_demo.py` (it needs Pillow, which the review itself never imports; never edit or mock up the image), and record both files with `sha256sum demo.txt demo.png > demo.sha256` in `docs/`. `make test` fails until the text matches the demo and the recorded hashes match both files.
 
 ## Changing the adequacy reference data
 
@@ -29,7 +29,7 @@ The adequacy table in `src/dpa_review/checks.py` rests only on Official Journal 
 
 `make table-age` reports how many days have passed since the table was last checked as a whole.
 
-The EEA list rests on the texts that `sources/manifest.json` lists with `eea_states`. When it changes, or is compared with its sources again, update those entries, `EEA_AS_OF` and the date in the README together, then run `make docs`, `make demo` and `make test`.
+The EEA list rests on the texts that `sources/manifest.json` lists with `eea_states`. When it changes, or is compared with its sources again, update those entries, `EEA_AS_OF` and the date in the README and `docs/readme-details.md` together, then run `make docs`, `make demo` and `make test`.
 
 Organisation names in structured synthetic data (`data/`, `examples/`, `tests/fixtures/`, `tests/adequacy_cases.json`) must be invented and listed in `tests/fictional_organisations.json`; `make test` fails on any other name.
 
@@ -43,7 +43,7 @@ Organisation names in structured synthetic data (`data/`, `examples/`, `tests/fi
 
 ## Citation status
 
-`src/dpa_review/citations.py` records how far each rule's citation has been checked against the primary source. Only the repository owner sets `VERIFIED` or `VERIFY_PINPOINT`. For a wrong citation, open a [citation correction](https://github.com/sebastianfoerste/dpa-and-data-transfer-review/issues/new?template=citation-correction.yml). For a citation you checked and found right, open a blank issue with the rule, the exact citation and the passage you read. The owner records the check by adding a `VerifiedCitation` to the rule's entry, with the exact citation text, the date (`YYYY-MM-DD`) and the URL that `sources/manifest.json` lists for the text, updates the status sentence in the README, and then runs `make docs`, `make demo` and `make test`. A recorded check also appears in the printed packet, so the captured demo in `docs/` changes with it, and so does the README excerpt if the finding is open in the sample (see [Working on it](#working-on-it)). If the citation text changes later, the finding falls back to the status of its rule. Then remove the record, or check the new citation and replace it.
+`src/dpa_review/citations.py` records how far each rule's citation has been checked against the primary source. Only the repository owner sets `VERIFIED` or `VERIFY_PINPOINT`. For a wrong citation, open a [citation correction](https://github.com/sebastianfoerste/dpa-and-data-transfer-review/issues/new?template=citation-correction.yml). For a citation you checked and found right, open a blank issue with the rule, the exact citation and the passage you read. The owner records the check by adding a `VerifiedCitation` to the rule's entry, with the exact citation text, the date (`YYYY-MM-DD`) and the URL that `sources/manifest.json` lists for the text, updates the status sentence in the README and `docs/readme-details.md`, and then runs `make docs`, `make demo` and `make test`. A recorded check also appears in the printed packet, so the captured demo in `docs/` changes with it, and so does the excerpt in `docs/readme-details.md` if the finding is open in the sample (see [Working on it](#working-on-it)). If the citation text changes later, the finding falls back to the status of its rule. Then remove the record, or check the new citation and replace it.
 
 ## Reporting an issue
 
