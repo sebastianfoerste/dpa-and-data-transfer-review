@@ -89,6 +89,8 @@ affected transfer edge, and routes the required evidence to a named lawyer role.
 
 Fix the three defects in the input (add the flow-down clause, and record SCCs for the direct US transfer and for the US sub-processor), record the transfer impact assessment that SCCs then require, and the packet drops to `NEEDS_REVIEW`: the SCC transfers still go to a lawyer for review. A test asserts exactly this transition.
 
+The CLI also reviews a directory of DPAs as a register (`--input vendors/`), prints SARIF 2.1.0 for code scanning (`--format sarif`), and runs as a [GitHub Action](github-action.md) that fails a check when a DPA is `BLOCKED`.
+
 ### Compare the packets after a redline
 
 `dpa-review-diff` compares two `review-packet.json` files and lists the rules that were opened, closed or changed in status or severity, with both review states and the SHA-256 of both sources:
@@ -155,9 +157,15 @@ src/dpa_review/
   citations.py # the citation status of each rule and the texts to check it against
   review.py   # engine: runs the rules, decides the review state, renders the packet
   transfer_graph.py # transfer-chain evidence graph and weakest-link analysis
+  contract.py # the input contract, checked before any rule runs
+  facts.py    # the input facts each rule reads, for evidence quotes and line numbers
+  register.py # reviews a directory of DPAs and summarises the register
+  sarif.py    # SARIF 2.1.0 output
   cli.py      # python -m dpa_review.cli --input data/sample_dpa.json --out examples
   diff.py     # dpa-review-diff: what changed between two review packets
   table_age.py # dpa-review-table-age: how old the adequacy table is
+action.yml               # the GitHub Action, run by scripts/github_action.py
+schema/dpa.schema.json   # the input contract as JSON Schema
 sources/                 # Official Journal snapshots of the adequacy decisions, with their manifest
 data/sample_dpa.json     # synthetic DPA with three planted defects
 data/sample_dpa_redline.json # the same DPA after a redline, for the packet diff
