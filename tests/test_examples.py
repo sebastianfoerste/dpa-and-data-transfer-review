@@ -1,7 +1,7 @@
 """The committed sample output must be exactly what the demo produces today.
 
 `make demo` writes examples/ from data/sample_dpa.json. If a rule change alters the
-output, these tests fail until examples/ (and the README excerpt) are regenerated, so
+output, these tests fail until examples/ (and the excerpt in docs/readme-details.md) are regenerated, so
 the published sample can never drift from the code.
 """
 
@@ -47,11 +47,11 @@ class CommittedExamples(unittest.TestCase):
                 committed = (EXAMPLES / name).read_bytes()
                 self.assertEqual(committed, fresh, f"examples/{name} is stale; run `make demo`")
 
-    def test_readme_excerpt_matches_the_committed_packet(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    def test_readme_details_excerpt_matches_the_committed_packet(self):
+        details = (DOCS / "readme-details.md").read_text(encoding="utf-8")
         packet = (EXAMPLES / "review-packet.md").read_text(encoding="utf-8")
         excerpt = packet.split("\n## Full checklist")[0].rstrip("\n")
-        self.assertIn("```\n" + excerpt + "\n```", readme)
+        self.assertIn("```\n" + excerpt + "\n```", details)
 
 
 # The line make prints after a failing recipe: GNU make 4 names the Makefile line, make 3.81 does not.

@@ -129,7 +129,7 @@ def citation_fields(rule_id: str, citation: str) -> dict[str, str]:
 
 
 def status_sentence() -> str:
-    """Where the registry stands today, for the README and docs/rules.md (tests/test_citations.py)."""
+    """Where the registry stands today, for the README, docs/readme-details.md and docs/rules.md (tests/test_citations.py)."""
     entries = RULE_CITATIONS.values()
     if all(entry.status == VERIFY and not entry.verified for entry in entries):
         return f"Every rule is at `{VERIFY}` today."
