@@ -46,7 +46,7 @@
     "review_state": "BLOCKED",
     "exit_code": 2,
     "open_rules": ["breach.processor_notifies"],
-    "legal_review_note": "Any timing wording without \"undue delay\" or \"without delay\" (also \"within 24 hours\") is an open HIGH finding and blocks the packet. Confirm that this is the intended threshold."
+    "legal_review_note": "Any timing wording that does not say \"without undue delay\" or \"without delay\" (also \"within 24 hours\" or \"with undue delay\") is an open HIGH finding and blocks the packet. Confirm that this is the intended threshold."
   },
   "08-no-subprocessor-authorisation.json": {
     "checks": "The DPA gives no prior specific or general written authorisation for sub-processors.",

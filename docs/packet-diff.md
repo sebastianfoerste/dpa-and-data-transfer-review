@@ -38,7 +38,7 @@ The command reads only `review-packet.json` files that `dpa-review` wrote. It re
 | Packet | Synthetic SaaS Data Processing Agreement review packet | Synthetic SaaS Data Processing Agreement review packet |
 | Review state | BLOCKED | NEEDS_REVIEW |
 | SHA-256 of the DPA description | 176ca22e5fa9b8ace3d44b08992dbf5da6a566ddb2a3b29d67f2f150acff73bc | 9aecbe8edab42803ea1ec0d5b4c5a76f694c0a4d4cf7612c859f3a9bc3a5dc30 |
-| SHA-256 of the packet file | b03738d8ff4a0a113772875e403c50384d6980c18c81095c66c31ec355a138c9 | f3a469face06f4466d9315941131f7c4f4a50d0d83b1845ab262a84adc0f3f44 |
+| SHA-256 of the packet file | 1260f9cf5346eb00f75c2132dee7870dcbdb40266504e8a03e86060b3640beaf | 7512a0415a74e8a70896294d37ad046a9eb957da50898ebe07cd020db2dfaf0f |
 | Adequacy table as at | 2026-11-14 (17 decisions) | 2026-11-14 (17 decisions) |
 | EEA list as at | 2026-12-22 (30 states) | 2026-12-22 (30 states) |
 

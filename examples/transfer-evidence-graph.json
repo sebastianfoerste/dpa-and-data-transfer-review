@@ -291,7 +291,7 @@
         "processor-to-subprocessor-3"
       ],
       "reviewer_role": "Privacy Counsel",
-      "required_evidence": "Add a clause imposing materially equivalent obligations on every sub-processor (Art. 28(4)).",
+      "required_evidence": "Add a clause imposing the same data protection obligations as set out in the DPA on every sub-processor (Art. 28(4)).",
       "decision_state": "open"
     },
     {
@@ -329,5 +329,5 @@
   "source_dpa_sha256": "176ca22e5fa9b8ace3d44b08992dbf5da6a566ddb2a3b29d67f2f150acff73bc",
   "review_gate": "The graph is a deterministic reviewer aid. It does not validate a transfer mechanism, approve a sub-processor, or execute a transfer.",
   "external_actions_allowed": false,
-  "graph_sha256": "dcfd0120606eb113cf417676d6ca28528c62543bff629dc1a99e6198b2ac050b"
+  "graph_sha256": "c66a2d7d73a9d1338a3d93c321234824c15996bcdf647133c6ded6da93a98c48"
 }

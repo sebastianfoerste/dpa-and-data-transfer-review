@@ -5,7 +5,7 @@
 - Review packet state: `BLOCKED`
 - Blocked edges: 5
 - Review edges: 0
-- Graph SHA-256: `dcfd0120606eb113cf417676d6ca28528c62543bff629dc1a99e6198b2ac050b`
+- Graph SHA-256: `c66a2d7d73a9d1338a3d93c321234824c15996bcdf647133c6ded6da93a98c48`
 - Reference data: adequacy table as at 2026-11-14 (17 decisions), EEA list as at 2026-12-22 (30 states). The dates record the last comparison with the sources and imply no legal sign-off.
 - External actions: disabled
 
@@ -47,7 +47,7 @@ flowchart LR
 
 | Control | Severity | Affected edges | Reviewer | Required evidence |
 | --- | --- | ---: | --- | --- |
-| subprocessor.flowdown | HIGH | 3 | Privacy Counsel | Add a clause imposing materially equivalent obligations on every sub-processor (Art. 28(4)). |
+| subprocessor.flowdown | HIGH | 3 | Privacy Counsel | Add a clause imposing the same data protection obligations as set out in the DPA on every sub-processor (Art. 28(4)). |
 | transfer.subprocessor.support_tools_llc | HIGH | 2 | Privacy Counsel | Record an Art. 45 adequacy basis or an Art. 46 safeguard for Support Tools LLC in US. |
 | transfer.us | HIGH | 1 | Privacy Counsel | Record an Art. 45 adequacy basis or an Art. 46 safeguard for US. |
 

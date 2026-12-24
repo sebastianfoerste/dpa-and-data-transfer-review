@@ -17,9 +17,11 @@ from typing import Any
 from dpa_review.checks import (
     ADEQUACY,
     DPF_COUNTRY,
+    EEA,
     RECIPIENT_FACTS,
     SUBPROCESSOR_TRANSFER_PREFIX,
     destination_facts,
+    reads_dpf_certification,
     recorded_review_date,
     scope_question_reads_impact_assessment,
     subprocessor_facts,
@@ -28,8 +30,8 @@ from dpa_review.checks import (
 from dpa_review.contract import KeyPath, format_path, parse_fact_path
 
 _ART28_FLAGS = "art28."
-# Facts a transfer rule reads per destination, keyed by country under `transfers`: the mechanism,
-# and the facts that only the named mechanism reads.
+# Facts a transfer rule reads per destination, keyed by country under `transfers`: the mechanism, the
+# importer's DPF certification (_reads_dpf_flags) and the fact that only the derogation reads.
 _PER_COUNTRY = (
     ("mechanisms", None),
     ("dpf_certified", "dpf"),
@@ -37,7 +39,7 @@ _PER_COUNTRY = (
     ("dpf_covers_non_hr_data", "dpf"),
     ("occasional_and_not_repetitive", "derogation_art49"),
 )
-# Whether each type of data is transferred: read for a dpf transfer, whose certification must cover it.
+# Whether each type of data is transferred: read with a DPF certification, which must cover it.
 _DATA_TRANSFERRED = (("processing", "includes_hr_data"), ("processing", "includes_non_hr_data"))
 
 
@@ -48,9 +50,19 @@ def _subprocessor_rule_id(entry: dict, index: int) -> str:
     return subprocessor_rule_id(name if isinstance(name, str) and name else f"Sub-processor {index + 1}")
 
 
-def _data_transferred(dpa: dict, mechanism: Any) -> list[KeyPath]:
-    """The recorded types of data transferred, which a dpf transfer reads."""
-    if not isinstance(mechanism, str) or mechanism.lower() != "dpf":
+def _reads_dpf_flags(dpa: dict, country: Any, mechanism: Any) -> bool:
+    """Whether the transfer rule reads the importer's DPF certification (checks.reads_dpf_certification)."""
+    if not isinstance(country, str):
+        return False
+    recorded = mechanism if isinstance(mechanism, str) else None
+    return reads_dpf_certification(country, recorded, recorded_review_date(dpa))
+
+
+def _data_transferred(dpa: dict, country: Any, mechanism: Any, certified: Any) -> list[KeyPath]:
+    """The recorded types of data transferred, which a dpf transfer reads, and any other transfer to the
+    United States once a DPF certification is recorded for the importer."""
+    is_dpf = isinstance(mechanism, str) and mechanism.lower() == "dpf"
+    if not is_dpf and not (certified is True and _reads_dpf_flags(dpa, country, mechanism)):
         return []
     processing = dpa.get("processing")
     if not isinstance(processing, dict):
@@ -63,7 +75,8 @@ _IMPACT_ASSESSMENT = ("transfers", "transfer_impact_assessment")
 
 def _impact_assessment(dpa: dict, country: Any, mechanism: Any, facts: dict[str, Any]) -> list[KeyPath]:
     """The recorded transfer impact assessment, which the transfer rule reads for an Art. 46
-    safeguard recorded for a destination whose adequacy decision may not cover the importer."""
+    safeguard recorded for a destination whose adequacy decision may not cover the importer or did not yet
+    apply to the United Kingdom."""
     if not isinstance(country, str) or not isinstance(mechanism, str):
         return []
     if not scope_question_reads_impact_assessment(country, mechanism, facts, recorded_review_date(dpa)):
@@ -74,11 +87,14 @@ def _impact_assessment(dpa: dict, country: Any, mechanism: Any, facts: dict[str,
     return [_IMPACT_ASSESSMENT]
 
 
-def _review_date(dpa: dict, country: Any) -> list[KeyPath]:
-    """The recorded review date, which a transfer rule reads for a destination with an adequacy decision."""
+def _review_date(dpa: dict, country: Any, mechanism: Any) -> list[KeyPath]:
+    """The recorded review date, which a transfer rule reads for a destination with an adequacy decision
+    and, outside the EEA, for the SCCs."""
     if dpa.get("review_date") is None or not isinstance(country, str):
         return []
-    return [("review_date",)] if country.upper() in ADEQUACY or country.upper() == DPF_COUNTRY else []
+    code = country.upper()
+    sccs = isinstance(mechanism, str) and mechanism.lower() == "sccs" and code not in EEA
+    return [("review_date",)] if code in ADEQUACY or code == DPF_COUNTRY or sccs else []
 
 
 def _recipient_facts(transfers: dict, code: str) -> list[KeyPath]:
@@ -91,6 +107,14 @@ def _recipient_facts(transfers: dict, code: str) -> list[KeyPath]:
         if name in read and isinstance(recorded, dict):
             found += [("transfers", name, key) for key in recorded if key.lower() == code]
     return found
+
+
+def _recorded_for(transfers: dict, name: str, code: str) -> Any:
+    """What `transfers.<name>` records for a destination, or None."""
+    recorded = transfers.get(name)
+    if not isinstance(recorded, dict):
+        return None
+    return next((value for key, value in recorded.items() if key.lower() == code), None)
 
 
 def rule_facts(dpa: dict, rule_id: str) -> list[KeyPath]:
@@ -118,11 +142,13 @@ def rule_facts(dpa: dict, rule_id: str) -> list[KeyPath]:
         for index, entry in enumerate(entries):
             if isinstance(entry, dict) and _subprocessor_rule_id(entry, index) == rule_id:
                 matched.append(("subprocessors", index))
-                matched += _data_transferred(dpa, entry.get("transfer_mechanism"))
+                matched += _data_transferred(
+                    dpa, entry.get("country"), entry.get("transfer_mechanism"), entry.get("dpf_certified")
+                )
                 matched += _impact_assessment(
                     dpa, entry.get("country"), entry.get("transfer_mechanism"), subprocessor_facts(entry, index)
                 )
-                matched += _review_date(dpa, entry.get("country"))
+                matched += _review_date(dpa, entry.get("country"), entry.get("transfer_mechanism"))
         return matched
     if rule_id.startswith("transfer."):
         code = rule_id.split(".", 1)[1]
@@ -133,26 +159,25 @@ def rule_facts(dpa: dict, rule_id: str) -> list[KeyPath]:
             for index, country in enumerate(destinations)
             if str(country).lower() == code
         ]
-        mechanism = None
+        mechanism = _recorded_for(transfers, "mechanisms", code)
         for name, read_for in _PER_COUNTRY:
             recorded = transfers.get(name)
             if not isinstance(recorded, dict):
                 continue
-            # A dpf_* or derogation fact recorded beside another mechanism is not read by the rule,
-            # so it is not this finding's evidence.
-            if read_for and (not isinstance(mechanism, str) or mechanism.lower() != read_for):
+            # A dpf_* fact of an importer outside the United States or a derogation fact recorded beside
+            # another mechanism is not read by the rule, so it is not this finding's evidence.
+            if read_for == "dpf":
+                if not _reads_dpf_flags(dpa, code, mechanism):
+                    continue
+            elif read_for and (not isinstance(mechanism, str) or mechanism.lower() != read_for):
                 continue
-            for key, value in recorded.items():
-                if key.lower() == code:
-                    facts.append(("transfers", name, key))
-                    if name == "mechanisms":
-                        mechanism = value
+            facts += [("transfers", name, key) for key in recorded if key.lower() == code]
         return (
             facts
             + _recipient_facts(transfers, code)
-            + _data_transferred(dpa, mechanism)
+            + _data_transferred(dpa, code, mechanism, _recorded_for(transfers, "dpf_certified", code))
             + _impact_assessment(dpa, code, mechanism, destination_facts(dpa, code))
-            + _review_date(dpa, code)
+            + _review_date(dpa, code, mechanism)
         )
     return []
 

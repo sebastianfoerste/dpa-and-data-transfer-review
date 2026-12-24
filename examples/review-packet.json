@@ -25,7 +25,7 @@
       "severity": "HIGH",
       "status": "MISSING",
       "detail": "The DPA does not flow the same data-protection obligations down to sub-processors.",
-      "remediation": "Add a clause imposing materially equivalent obligations on every sub-processor (Art. 28(4)).",
+      "remediation": "Add a clause imposing the same data protection obligations as set out in the DPA on every sub-processor (Art. 28(4)).",
       "citation_status": "VERIFY"
     },
     {
@@ -134,7 +134,7 @@
       "citation": "GDPR Art. 28(2)",
       "severity": "HIGH",
       "status": "PRESENT",
-      "detail": "Sub-processor authorisation is 'general'.",
+      "detail": "Sub-processor authorisation is 'general'. The input does not record whether the DPA obliges the processor to inform the controller of any intended changes concerning the addition or replacement of other processors and gives the controller the opportunity to object to such changes (Art. 28(2)); confirm it.",
       "remediation": "",
       "citation_status": "VERIFY"
     },

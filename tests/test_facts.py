@@ -70,9 +70,10 @@ class RuleFacts(unittest.TestCase):
         self.assertEqual(rule_facts(dpa, "transfer.subprocessor.möller_inc"), [("subprocessors", 1)])
 
     def test_facts_of_another_mechanism_are_not_read(self):
-        # The SCC rule does not read a DPF certification or a derogation fact recorded beside it. For
-        # the US it reads the recorded transfer impact assessment, because it asks whether the importer
-        # is within the DPF decision's scope and, if not, for the assessment.
+        # The SCC rule does not read a derogation fact recorded beside it. For the US it reads the recorded
+        # transfer impact assessment, because it asks whether the importer is within the DPF decision's
+        # scope and, if not, for the assessment; and it reads a recorded DPF certification, which answers
+        # part of that question.
         dpa = load(SAMPLE_PATH)
         dpa["transfers"]["mechanisms"]["US"] = "sccs"
         dpa["transfers"]["dpf_certified"] = {"US": True}
@@ -83,12 +84,37 @@ class RuleFacts(unittest.TestCase):
             [
                 ("transfers", "destinations", 1),
                 ("transfers", "mechanisms", "US"),
+                ("transfers", "dpf_certified", "US"),
                 ("transfers", "transfer_impact_assessment"),
             ],
         )
-        self.assertEqual(evidence_for(dpa, "transfer.us"), [])
+        self.assertEqual(evidence_for(dpa, "transfer.us")[0]["fact"], "transfers.dpf_certified.US")
         dpa["transfers"]["mechanisms"]["US"] = "derogation_art49"
         self.assertEqual(rule_facts(dpa, "transfer.us")[-1], ("transfers", "occasional_and_not_repetitive", "US"))
+        # A certification outside the United States, or before the DPF decision applied, is not read.
+        dpa["review_date"] = "2023-07-09"
+        self.assertNotIn(("transfers", "dpf_certified", "US"), rule_facts(dpa, "transfer.us"))
+        dpa["transfers"].update(destinations=["IN"], mechanisms={"IN": "sccs"}, dpf_certified={"IN": True})
+        self.assertNotIn(("transfers", "dpf_certified", "IN"), rule_facts(dpa, "transfer.in"))
+
+    def test_a_certified_importer_reads_the_data_transferred_on_any_mechanism(self):
+        dpa = load(FIXTURES / "05-dpf-us-importer.json")
+        dpa["transfers"]["mechanisms"] = {}
+        self.assertEqual(
+            rule_facts(dpa, "transfer.us"),
+            [
+                ("transfers", "destinations", 0),
+                ("transfers", "dpf_certified", "US"),
+                ("transfers", "dpf_covers_non_hr_data", "US"),
+                ("processing", "includes_hr_data"),
+                ("processing", "includes_non_hr_data"),
+            ],
+        )
+        dpa["subprocessors"] = [{"name": "Example Support Inc", "country": "US", "dpf_certified": True}]
+        self.assertEqual(
+            rule_facts(dpa, "transfer.subprocessor.example_support_inc"),
+            [("subprocessors", 0), ("processing", "includes_hr_data"), ("processing", "includes_non_hr_data")],
+        )
 
     def test_subprocessor_rule_ids_survive_punctuation(self):
         # The rules and the fact mapping derive the id the same way, so the line and the

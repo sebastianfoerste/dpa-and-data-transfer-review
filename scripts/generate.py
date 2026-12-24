@@ -45,7 +45,14 @@ from dpa_review.citations import (  # noqa: E402
     status_sentence,
     verified_citation,
 )
-from dpa_review.contract import CONTRACT, MECHANISMS, Field, format_path, schema_text  # noqa: E402
+from dpa_review.contract import (  # noqa: E402
+    CONTRACT,
+    MECHANISMS,
+    UNLISTED_ORGANISATIONS,
+    Field,
+    format_path,
+    schema_text,
+)
 from dpa_review.diff import compare, load_packet, render_diff  # noqa: E402
 from dpa_review.facts import rule_facts  # noqa: E402
 from dpa_review.review import build_packet, packet_json  # noqa: E402
@@ -126,9 +133,10 @@ def input_format() -> str:
         "`processing.nature_and_purpose`) that reads as yes or no, such as `\"false\"`, is refused: record "
         "yes/no as a JSON boolean.",
         "- Country codes are upper-case ISO 3166-1 alpha-2 codes. `UK`, `EL` and `EU` are refused with "
-        "the code to use instead (`GB`, `GR`, a member state). A direct transfer to the European Patent "
-        "Organisation, an international organisation with an adequacy decision, is recorded as `EPO`, in "
-        "`transfers.destinations` and as a key under `transfers`; a sub-processor's `country` stays a country.",
+        "the code to use instead (`GB`, `GR`, a member state). A transfer to the European Patent "
+        "Organisation, an international organisation with an adequacy decision, is recorded as `EPO`: in "
+        "`transfers.destinations` and as a key under `transfers`, or as a sub-processor's `country`. "
+        + UNLISTED_ORGANISATIONS,
         "- `review_date` is a calendar date written as `YYYY-MM-DD`; anything else, such as `2031-13-01`, is "
         "refused.",
         "- Every key of `transfers.mechanisms`, and of the other per-country objects under `transfers`, must "
@@ -244,7 +252,8 @@ def _reads(rule_id: str, dpa: dict) -> str:
             "`transfers.destinations`, `transfers.mechanisms.<COUNTRY>`; for a destination whose adequacy "
             "decision has scope conditions, `transfers.recipient_type.<COUNTRY>`, "
             "`transfers.scope_carve_out.<COUNTRY>` or `transfers.automated_processing.<COUNTRY>`; for a "
-            "destination with an adequacy decision, `review_date`; for `dpf`, "
+            "destination with an adequacy decision and for `sccs`, `review_date`; for `dpf`, and for a US "
+            "importer on any mechanism while the DPF decision applies, "
             "`transfers.dpf_certified.<COUNTRY>`, `transfers.dpf_covers_non_hr_data.<COUNTRY>`, "
             "`transfers.dpf_covers_hr_data.<COUNTRY>`, `processing.includes_non_hr_data`, "
             "`processing.includes_hr_data`; for `derogation_art49`, "
@@ -256,8 +265,8 @@ def _reads(rule_id: str, dpa: dict) -> str:
         return (
             "`subprocessors[].country`, `subprocessors[].transfer_mechanism`; for a country whose adequacy "
             "decision has scope conditions, `subprocessors[].recipient_type`, `subprocessors[].scope_carve_out` "
-            "or `subprocessors[].automated_processing`; for a country with an adequacy decision, `review_date`; "
-            "for `dpf`, "
+            "or `subprocessors[].automated_processing`; for a country with an adequacy decision and for `sccs`, "
+            "`review_date`; for `dpf`, and for a US importer on any mechanism while the DPF decision applies, "
             "`subprocessors[].dpf_certified`, `subprocessors[].dpf_covers_non_hr_data`, "
             "`subprocessors[].dpf_covers_hr_data`, `processing.includes_non_hr_data`, "
             "`processing.includes_hr_data`; for `derogation_art49`, "
@@ -503,8 +512,16 @@ def rules() -> str:
         "for: a transfer on the decision is read as covered and the finding asks the reviewer to confirm the "
         "limit, and a safeguard gets the same question. The United States has a decision that covers only "
         "organisations on the Data Privacy Framework List (Implementing Decision (EU) 2023/1795), so a "
-        "safeguard recorded for the US gets the same question, about that list. With a `review_date`, each "
-        "decision is read as it applied on that date (see [Reference data](#reference-data)).",
+        "safeguard recorded for the US gets the same question, about that list. While that decision applies, "
+        "a certification recorded for a US importer is read on every mechanism: a safeguard finding asks to "
+        "confirm it, a derogation goes to review, because Art. 49(1) applies only in the absence of an adequacy "
+        "decision or of appropriate safeguards (`LOW` where the certification covers the data transferred, "
+        "`HIGH` where that is open), and `none` or `adequacy` stays `MISSING` and points to the certification. "
+        "The `dpf` or a derogation recorded for a destination with its own decision goes to review: `LOW` where "
+        "the decision covers the importer, `HIGH` where a scope condition is open. Where the recorded facts take "
+        "the importer outside the decision, the recorded mechanism decides and the finding says why. With a "
+        "`review_date`, each decision is read as it applied on that date (see "
+        "[Reference data](#reference-data)).",
         "",
         "| Mechanism | Provision | " + " | ".join(label for label, _ in _TRANSFER_BASES) + " |",
         "| --- | --- |" + " --- |" * len(_TRANSFER_BASES),
@@ -558,7 +575,15 @@ def rules() -> str:
         f"Start dates marked {_ADOPTION_MARK}: {ADOPTION_DATE_NOTE} (interpretation). With a `review_date`, a decision "
         "does not cover a transfer before the date it applies from or after its last day of validity, and a "
         "review date before an amendment that changed its scope or validity sends the transfer to review "
-        f"(`HIGH`, or the safeguard question where a safeguard is recorded): {AMENDMENT_DATE_NOTE}. A review "
+        f"(`HIGH`, or the safeguard question where a safeguard is recorded): {AMENDMENT_DATE_NOTE}. For the "
+        "United Kingdom before its decision, the finding follows what that decision says: up to 31 December 2020 "
+        "Union law still applied there (recital 12), so no Chapter V mechanism was required; after that it refers "
+        "to the interim provision under Article 782 of the EU-UK Trade and Cooperation Agreement (recital 288 and "
+        "footnote 79), which the tool does not model, so the transfer goes to review with the same severities. "
+        "A US transfer recorded as `adequacy` before 16 July 2020 goes to review, because the Privacy Shield "
+        "decision, invalidated on that day (C-311/18), is not modelled. For `sccs` outside the EEA, a date before "
+        "27 June 2021 gets a note that Implementing Decision (EU) 2021/914 was not yet in force, and one up to "
+        "27 December 2022 a note on the earlier clauses its Art. 4(4) still recognised. A review "
         f"date after {TABLE_AS_OF} gets a note that later Commission acts are not reflected.",
         "",
         "Decisions adopted under Article 25(6) of Directive 95/46/EC stay in force under Art. 45(9) GDPR "
