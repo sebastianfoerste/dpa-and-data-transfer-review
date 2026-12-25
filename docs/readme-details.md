@@ -16,7 +16,7 @@ The detailed sections of the project [README](../README.md), moved here to keep 
 - **Privacy operations and legal engineering teams** that need a gate, not just a report: a `BLOCKED` packet exits with code `2`, so it can stop a workflow rather than merely warn.
 - **Teams evaluating legal automation** who want to inspect the rules, citations, and tests themselves instead of taking quality claims on trust.
 
-**Not for:** legal advice, autonomous approval, or reading free-text contracts. It works on a structured JSON description of a DPA, and even the best outcome, `CLEARED_FOR_REVIEW`, still requires a lawyer's sign-off.
+**Not for:** legal advice, autonomous approval, or reading free-text contracts without a person. The review works on a structured JSON description of a DPA ([`dpa-review-extract`](free-text-extraction.md) can propose one from the text for a person to review), and even the best outcome, `CLEARED_FOR_REVIEW`, still requires a lawyer's sign-off.
 
 ## Try it now
 
@@ -43,7 +43,7 @@ make table-age # how old the adequacy table is; --max-age-days N exits 1 when it
 
 `make demo` runs end to end, offline and deterministically, against the synthetic DPA in `data/sample_dpa.json`. Because the sample is blocked, the CLI exits `2` and `make` then reports the recipe as failed with `Error 2`: that is make passing on the gating exit code, not a crash. `make test` fails if the committed files in `examples/` or the excerpt below drift from what `make demo` produces.
 
-To review your own DPA, describe it in a JSON file that follows the [input contract](input-format.md) (`data/sample_dpa.json` is an example; there is no PDF or free-text import), then run the command the `demo` target wraps:
+To review your own DPA, describe it in a JSON file that follows the [input contract](input-format.md) (`data/sample_dpa.json` is an example; there is no PDF import, and [facts proposed from plain text or Markdown](#start-from-the-text-of-a-dpa) need a review first), then run the command the `demo` target wraps:
 
 ```bash
 PYTHONPATH=src python3 -m dpa_review.cli --input path/to/your-dpa.json --out path/to/output
@@ -101,6 +101,17 @@ dpa-review-diff --before first/review-packet.json --after second/review-packet.j
 
 The diff decides no review state and is never a gate: it exits `0` when it was written and `3` when it was not, for example because a packet's review state does not follow from its findings. A closed rule does not show that the DPA was remedied. [`docs/packet-diff.md`](packet-diff.md) explains the output and shows the sample DPA compared with [`data/sample_dpa_redline.json`](../data/sample_dpa_redline.json).
 
+### Start from the text of a DPA
+
+`dpa-review-extract` reads a DPA as plain text or Markdown and proposes facts for the input, each with its clause, line numbers and quote. A person accepts or rejects every fact, and `dpa-review-convert` writes the accepted ones as the input file:
+
+```bash
+dpa-review-extract --input data/sample_dpa_text.md --out review
+dpa-review-convert --input review/fact-proposal.json --out dpa.json
+```
+
+The patterns are fixed wording rules, without a model or the network. No check reads a fact that nobody accepted: `dpa-review` refuses the proposal file, and the conversion fails while a fact is undecided. [`docs/free-text-extraction.md`](free-text-extraction.md) explains the review and the limits.
+
 ## AI SaaS legal-team use case
 
 A legal team or reviewer at an AI SaaS company can use this as a privacy review surface before signature:
@@ -110,6 +121,8 @@ A legal team or reviewer at an AI SaaS company can use this as a privacy review 
 3. **Transfer impact evidence:** where an Art. 46 safeguard is relied on for a third country with no adequacy decision, a missing transfer impact assessment is an open `MEDIUM` finding that keeps the packet in review. Where the destination's adequacy decision covers only some importers, the finding asks whether the importer is covered instead.
 4. **Blocked state:** high-severity findings produce `BLOCKED` and exit code `2`, so the review can stop a workflow rather than merely warn.
 5. **Lawyer review:** even a remediated packet moves to review, not autonomous approval.
+
+[`docs/ai-vendor-dpa.md`](ai-vendor-dpa.md) lists which existing rules touch training on customer data, sub-processor lists, retention and logging, and what they leave open.
 
 ## What it checks
 
@@ -140,7 +153,7 @@ A transfer mechanism is one of `none`, `adequacy`, `sccs`, `bcr`, `public_bodies
 
 Each rule records whether its citation has been checked against the primary source: `VERIFIED` (with the date and the source URL), `VERIFY` or `VERIFY_PINPOINT`. Every rule is at `VERIFY` today. Only the repository owner sets `VERIFIED` or `VERIFY_PINPOINT`. The status is in the [rule catalogue](rules.md#citation-status), the JSON packet (`citation_status`) and the SARIF log, and it changes no review state or exit code.
 
-Reference data (EEA members, adequacy decisions, valid mechanisms) is explicit and citeable in [`src/dpa_review/checks.py`](../src/dpa_review/checks.py). Every adequacy decision on the list rests on its Official Journal text, snapshotted with its URL, retrieval date and SHA-256 under [`sources/`](../sources/); tests check each decision's number, date, Official Journal reference and operative provision against the snapshot. On 2026-11-14 every snapshot was re-fetched unchanged and no later adequacy act was found; `make table-age` reports how old that check is. The EEA list was compared on 2026-12-22 with European Council Decision (EU) 2023/2061, which names the 27 EU Member States, and with the EEA Agreement. Every packet, register summary, SARIF log and transfer evidence graph names the dates of both lists. [`docs/rules.md`](rules.md#reference-data) prints them with their sources, and [`docs/chapter-v-decisions.md`](chapter-v-decisions.md) records the transfer decisions and their sources. Decisions are adopted, amended and challenged after these dates, so re-check the decision before relying on a result.
+Reference data (EEA members, adequacy decisions, valid mechanisms) is explicit and citeable in [`src/dpa_review/checks.py`](../src/dpa_review/checks.py). Every adequacy decision on the list rests on its Official Journal text, snapshotted with its URL, retrieval date and SHA-256 under [`sources/`](../sources/); tests check each decision's number, date, Official Journal reference and operative provision against the snapshot. On 2026-11-14 every snapshot was re-fetched unchanged and no later adequacy act was found; `make table-age` reports how old that check is, and `make cellar-check` compares the table with Cellar for a person to review ([`sources/README.md`](../sources/README.md#comparing-the-table-with-cellar)). The EEA list was compared on 2026-12-22 with European Council Decision (EU) 2023/2061, which names the 27 EU Member States, and with the EEA Agreement. Every packet, register summary, SARIF log and transfer evidence graph names the dates of both lists. [`docs/rules.md`](rules.md#reference-data) prints them with their sources, and [`docs/chapter-v-decisions.md`](chapter-v-decisions.md) records the transfer decisions and their sources. Decisions are adopted, amended and challenged after these dates, so re-check the decision before relying on a result.
 
 DPF litigation: the General Court dismissed the action against the DPF decision in Latombe v Commission (T-553/23) on 3 September 2025. An appeal was brought on 31 October 2025 (Case C-703/25 P); no decision on it was found on 14 November 2026, when the Publications Office's Cellar held only the notice of appeal (CELEX 62025CN0703) and no judgment, order or Opinion. The Court's own register was not read.
 
@@ -163,12 +176,17 @@ src/dpa_review/
   sarif.py    # SARIF 2.1.0 output
   cli.py      # python -m dpa_review.cli --input data/sample_dpa.json --out examples
   diff.py     # dpa-review-diff: what changed between two review packets
+  extract.py  # dpa-review-extract: proposes facts from the text of a DPA for a person to review
+  countries.py # the country names the extractor reads
+  convert.py  # dpa-review-convert: the accepted facts as structured input
   table_age.py # dpa-review-table-age: how old the adequacy table is
 action.yml               # the GitHub Action, run by scripts/github_action.py
 schema/dpa.schema.json   # the input contract as JSON Schema
 sources/                 # Official Journal snapshots of the adequacy decisions, with their manifest
 data/sample_dpa.json     # synthetic DPA with three planted defects
 data/sample_dpa_redline.json # the same DPA after a redline, for the packet diff
+data/sample_dpa_text.md  # synthetic DPA text for the fact extractor
+scripts/check_cellar.py  # compares the adequacy table with Cellar, by hand only; changes no data
 examples/                # committed sample output (md + json), checked by tests/test_examples.py
 docs/demo.txt            # captured `make demo` output that docs/demo.png renders, also checked there
 tests/                   # deterministic tests, standard-library unittest
@@ -176,7 +194,7 @@ tests/                   # deterministic tests, standard-library unittest
 
 ## Scope and disclaimers
 
-This is a **first-pass triage** tool over a structured representation of a DPA. It does not read free-text contracts, does not give legal advice, and does not establish a lawyer-client relationship. It is designed to make a lawyer faster, not to remove the lawyer. Every bundled example is synthetic; there is no client data, privileged material, or personal data in this repository.
+This is a **first-pass triage** tool over a structured representation of a DPA. The review does not read free-text contracts, and facts proposed from a text need a person's decision first. The tool does not give legal advice and does not establish a lawyer-client relationship. It is designed to make a lawyer faster, not to remove the lawyer. Every bundled example is synthetic; there is no client data, privileged material, or personal data in this repository.
 
 ## License
 
@@ -198,7 +216,8 @@ source visibility, and human judgment.
 
 ## Known limitations
 A public-safe prototype, not legal advice.
-1. Operates over a structured representation of a DPA, not free-text contracts.
+1. Operates over a structured representation of a DPA, not free-text contracts. The extractor only proposes
+   facts from English text, misses clauses in unusual words, and needs a review by a person.
 2. The adequacy reference data was last checked against the Official Journal on
    2026-11-14. It does not update itself: re-check a decision before any real use.
    Scope conditions are checked only as far as the input records the importer's
@@ -208,5 +227,4 @@ A public-safe prototype, not legal advice.
    Enforcement Directive (EU) 2016/680, such as the United Kingdom's, are out of scope.
 3. One jurisdiction lens (GDPR + a CCPA secondary check).
 4. No integration with a real CLM or ticketing system.
-Next production step: free-text ingestion, current adequacy data as a maintained
-source, and CLM integration.
+Next production step: current adequacy data as a maintained source, and CLM integration.

@@ -27,7 +27,7 @@ The adequacy table in `src/dpa_review/checks.py` rests only on Official Journal 
 2. Write the cases in `tests/adequacy_cases.json` from the text first, each quoting the provision it rests on.
 3. Update the entry, `TABLE_AS_OF` and the manifest's `recheck` block, mark every reading that is not the text itself as an interpretation, then run `make docs`, `make demo` and `make test`.
 
-`make table-age` reports how many days have passed since the table was last checked as a whole.
+`make table-age` reports how many days have passed since the table was last checked as a whole. `make cellar-check` compares the table with Cellar and reports differences for the owner to review; it needs the network and changes no file.
 
 The EEA list rests on the texts that `sources/manifest.json` lists with `eea_states`. When it changes, or is compared with its sources again, update those entries, `EEA_AS_OF` and the date in the README and `docs/readme-details.md` together, then run `make docs`, `make demo` and `make test`.
 
@@ -40,6 +40,10 @@ Organisation names in structured synthetic data (`data/`, `examples/`, `tests/fi
 3. Add an entry to `RULE_CITATIONS` in `src/dpa_review/citations.py` that names the texts to check the citation against, by their id in `sources/manifest.json`. A new rule starts at `VERIFY`.
 4. Add a test in `tests/test_review.py` covering both the present and the missing case.
 5. Run `make docs`, `make demo` and `make test`.
+
+## Changing the fact extractor
+
+`src/dpa_review/extract.py` proposes facts from the text of a DPA ([`docs/free-text-extraction.md`](docs/free-text-extraction.md)). A pattern may only propose: no change may let a fact reach a check without a person's decision. Where wording is negative, optional or unclear, list it under `to_check` instead of proposing a fact. Add a test for the wording that matches and one for the closest wording that must not, then run `make docs`. A new key of the input contract needs a pattern or an entry in `NEVER_PROPOSED`.
 
 ## Citation status
 

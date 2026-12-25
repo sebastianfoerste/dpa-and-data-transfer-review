@@ -1,7 +1,7 @@
 PYTHON ?= python3
 PYTHONPATH := src
 
-.PHONY: install test coverage lint demo docs table-age clean
+.PHONY: install test coverage lint demo docs table-age cellar-check clean
 
 install:
 	@echo "No third-party dependencies. Pure standard library."
@@ -27,6 +27,11 @@ docs:
 # How old the adequacy table is (src/dpa_review/table_age.py); --max-age-days N exits 1 when stale.
 table-age:
 	@PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m dpa_review.table_age
+
+# Compares the adequacy table with the Publications Office's Cellar and prints differences for a person to
+# review. The only target that needs the network; it changes no file.
+cellar-check:
+	@$(PYTHON) scripts/check_cellar.py
 
 clean:
 	@find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true

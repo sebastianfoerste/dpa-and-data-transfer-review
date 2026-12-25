@@ -62,7 +62,8 @@ def _name(source: str) -> str:
     return "standard input" if source == STDIN else source
 
 
-def _read(path: str) -> str:
+def read_text(path: str) -> str:
+    """The text of a file or, for "-", of standard input. Raises ValueError with a one-line message."""
     if path == STDIN:
         # Read bytes where possible, so the input is UTF-8 whatever the locale, as for a file.
         data = sys.stdin.buffer.read() if hasattr(sys.stdin, "buffer") else sys.stdin.read()
@@ -98,7 +99,7 @@ def _review(source: str) -> Review:
     """Read, check and review one input. A failure is recorded on the Review, never raised."""
     review = Review(source=source)
     try:
-        review.text = _read(source)
+        review.text = read_text(source)
         review.dpa = parse_object(review.text, _name(source))
         validate(review.dpa)
     except ContractError as exc:

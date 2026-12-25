@@ -43,6 +43,23 @@ Rules:
 - The United Kingdom decisions under Directive (EU) 2016/680 (law enforcement)
   are outside the tool's GDPR scope and are not snapshotted.
 
+## Comparing the table with Cellar
+
+`scripts/check_cellar.py` (or `make cellar-check`) compares the table and these
+files with what Cellar serves today: the date, in-force flag and end of validity
+of each decision, the acts linked to it, later decisions on adequate protection,
+and the SHA-256 of every text. It needs the network, prints a report and changes
+no file. The GitHub workflow `adequacy-check` runs the same script when someone
+starts it by hand; it has no schedule and publishes nothing.
+
+A reported difference is a question for the owner's legal review, not a
+correction. The script reports an act until `manifest.json` names it. It does
+not replace the full re-check that `TABLE_AS_OF` records, and a run without
+differences does not move that date.
+
+Exit codes: 0 no difference, 1 differences to review, 3 the comparison is
+incomplete.
+
 ## Texts consulted but not snapshotted
 
 Some citations rest on texts outside the Official Journal: the judgment in
