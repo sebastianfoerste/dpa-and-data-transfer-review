@@ -19,6 +19,8 @@ There are no releases yet. Only the latest commit on `main` is supported, and fi
   type or value that the rules read as "clause present" or as "not a transfer".
 - **A failure that exits 0, 1 or 2** instead of 3, so that a pipeline would read a crash or an unread
   input as a review state.
+- **An unreviewed fact that reaches a check:** `dpa-review` accepts a `fact-proposal.json`, or `dpa-review-convert`
+  writes a description while a fact is undecided or a list is not confirmed.
 - **A packet that contradicts itself and is compared anyway:** `dpa-review-diff` accepts a packet whose stated
   review state does not follow from its findings.
 - Anything that makes the package use the network, run code taken from its input, or write

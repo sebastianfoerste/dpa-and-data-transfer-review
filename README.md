@@ -42,7 +42,7 @@ The adequacy table is as at 2026-11-14. The EEA list was compared on 2026-12-22 
 
 ## Not legal advice
 
-A first-pass triage tool, not legal advice. Even `CLEARED_FOR_REVIEW` requires a lawyer's sign-off. It does not read free-text contracts. All bundled examples are synthetic.
+A first-pass triage tool, not legal advice. Even `CLEARED_FOR_REVIEW` requires a lawyer's sign-off. The review does not read free-text contracts; [facts proposed from a text](docs/free-text-extraction.md) need a person's acceptance first. All bundled examples are synthetic.
 
 ## License
 

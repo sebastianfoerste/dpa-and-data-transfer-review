@@ -16,6 +16,8 @@ dependencies = []
 [project.scripts]
 dpa-review = "dpa_review.cli:main"
 dpa-review-diff = "dpa_review.diff:main"
+dpa-review-extract = "dpa_review.extract:main"
+dpa-review-convert = "dpa_review.convert:main"
 dpa-review-table-age = "dpa_review.table_age:main"
 
 [tool.setuptools.packages.find]

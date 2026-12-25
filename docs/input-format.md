@@ -2,7 +2,7 @@
 
 # Input format
 
-`dpa-review` reviews a structured JSON description of one Data Processing Agreement, not the contract text. This page lists every key the input may contain. The same contract is published as JSON Schema in [`schema/dpa.schema.json`](../schema/dpa.schema.json) (also printed by `dpa-review --schema`), and both are generated from [`src/dpa_review/contract.py`](../src/dpa_review/contract.py).
+`dpa-review` reviews a structured JSON description of one Data Processing Agreement, not the contract text. This page lists every key the input may contain. The same contract is published as JSON Schema in [`schema/dpa.schema.json`](../schema/dpa.schema.json) (also printed by `dpa-review --schema`), and both are generated from [`src/dpa_review/contract.py`](../src/dpa_review/contract.py). To start from the text of a DPA, [`dpa-review-extract`](free-text-extraction.md) proposes facts for a person to review.
 
 ## How input is checked
 

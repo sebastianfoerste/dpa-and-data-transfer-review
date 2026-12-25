@@ -1,5 +1,5 @@
 """Regenerate the files derived from the code: the JSON Schema, the input-format reference, the
-rule catalogue, the conformance table and the packet-diff page.
+rule catalogue, the conformance table, the packet-diff page and the page on free-text extraction.
 
     make docs                          # write them
     python scripts/generate.py --check # exit 1 if a committed file is out of date
@@ -54,6 +54,14 @@ from dpa_review.contract import (  # noqa: E402
     schema_text,
 )
 from dpa_review.diff import compare, load_packet, render_diff  # noqa: E402
+from dpa_review.extract import (  # noqa: E402
+    CONFIRMATIONS,
+    NEVER_PROPOSED,
+    NEW_DESTINATION,
+    NEW_SUBPROCESSOR,
+    propose,
+    render_markdown,
+)
 from dpa_review.facts import rule_facts  # noqa: E402
 from dpa_review.review import build_packet, packet_json  # noqa: E402
 
@@ -109,7 +117,8 @@ def input_format() -> str:
         "contract text. This page lists every key the input may contain. The same contract is published "
         "as JSON Schema in [`schema/dpa.schema.json`](../schema/dpa.schema.json) (also printed by "
         "`dpa-review --schema`), and both are generated from "
-        "[`src/dpa_review/contract.py`](../src/dpa_review/contract.py).",
+        "[`src/dpa_review/contract.py`](../src/dpa_review/contract.py). To start from the text of a DPA, "
+        "[`dpa-review-extract`](free-text-extraction.md) proposes facts for a person to review.",
         "",
         "## How input is checked",
         "",
@@ -732,6 +741,96 @@ def packet_diff() -> str:
     return "\n".join(lines)
 
 
+def free_text() -> str:
+    text = ROOT / "data" / "sample_dpa_text.md"
+    proposal = propose(text.read_bytes(), text.name)
+    example = next(fact for fact in proposal["facts"] if "lead_in" in fact["source"])
+    lines = [
+        GENERATED_NOTE,
+        "",
+        "# From the text of a DPA to the structured input",
+        "",
+        "`dpa-review` reads a structured description of a DPA ([input-format.md](input-format.md)). Two commands help to "
+        "write one from the text of the agreement, with a review by a person between them:",
+        "",
+        "```bash",
+        "dpa-review-extract --input data/sample_dpa_text.md --out review   # propose facts",
+        "# review and edit review/fact-proposal.json",
+        "dpa-review-convert --input review/fact-proposal.json --out dpa.json   # accepted facts only",
+        "dpa-review --input dpa.json --out output",
+        "```",
+        "",
+        "From a checkout without an installation, run `PYTHONPATH=src python3 -m dpa_review.extract` and "
+        "`PYTHONPATH=src python3 -m dpa_review.convert` with the same options.",
+        "",
+        "The input is English plain text or Markdown in UTF-8. Save a PDF or a Word file as text first. The extraction is a "
+        "fixed list of wording patterns in [`src/dpa_review/extract.py`](../src/dpa_review/extract.py): the same text gives "
+        "the same proposal, without a model and without the network.",
+        "",
+        "## No unreviewed fact reaches a check",
+        "",
+        "- Every extracted fact has the status `proposed`. `dpa-review` refuses a proposal file with exit `3`, whatever its "
+        "facts say.",
+        "- `dpa-review-convert` writes nothing while one fact is still `proposed`. Leaving it out would lose, for example, a "
+        "sub-processor without a word.",
+        "- It also writes nothing until the reviewer confirms two lists under `confirm`, because a sub-processor or a "
+        "destination that is missing from the input is never checked: "
+        + "; ".join(f"`{key}` ({meaning})" for key, meaning in CONFIRMATIONS.items())
+        + ".",
+        "- It checks the result against the input contract and runs no rule. Neither command overwrites a file.",
+        "",
+        "Both commands exit `0` when they wrote their output and `3` when they did not. They decide no review state.",
+        "",
+        "## The proposal",
+        "",
+        "`--out` writes `fact-proposal.json`, the file to edit, and `fact-proposal.md`, the same as tables. Each fact has its "
+        "source: the clause number, the first and last line, and the quote. For a list item, `lead_in` holds the line that "
+        "opens the list. A `note` says what to look at, such as a clause elsewhere that says the opposite.",
+        "",
+        "```json",
+        json.dumps(example, indent=2, ensure_ascii=False),
+        "```",
+        "",
+        "`to_check` lists passages close to a fact for which nothing was proposed: negative wording, an option instead of a "
+        "duty, other words than the pattern has, or a placeholder. `not_found` lists the facts without a proposal. `text` "
+        "holds the SHA-256 of the file that was read, to compare when the DPA has changed since.",
+        "",
+        "## The review",
+        "",
+        *(f"{number}. {step}" for number, step in enumerate(proposal["how_to_review"], 1)),
+        "",
+        f"A fact added by hand uses the paths of [input-format.md](input-format.md), except that a sub-processor is added as "
+        f"`{NEW_SUBPROCESSOR}`, with the whole entry as its value, and a destination as `{NEW_DESTINATION}`, with one country "
+        "code. Where two values are proposed for one fact, accept one and reject the other. An accepted fact keeps its clause, "
+        "lines and quote as [evidence](input-format.md#evidence), so the review packet prints them next to the finding.",
+        "",
+        "## Limits",
+        "",
+        "- A pattern finds words. Whether a clause has the effect the GDPR requires is for the reviewer to decide, also where a "
+        "fact is proposed.",
+        "- A clause in unusual words, in a layout the parser does not know or in another language is missed. Read the DPA; do "
+        "not rely on the proposal to be complete.",
+        "- HTML comments and text struck out with `~~` are not read.",
+        "- These facts are never proposed, because they need a source other than the text or a judgement about the importer or "
+        "the data: " + ", ".join(f"`{path}`" for path in NEVER_PROPOSED) + ".",
+        "",
+        "## Example",
+        "",
+        f"[`data/sample_dpa_text.md`](../data/{text.name}) is a synthetic DPA with planted gaps: it refuses assistance with impact "
+        "assessments, has no flow-down of the same obligations, and names two sub-processors without a settled transfer basis. "
+        "The first command above prints:",
+        "",
+        "````markdown",
+        render_markdown(proposal).rstrip("\n"),
+        "````",
+        "",
+        "With every fact accepted and both lists confirmed, the review of the result is `BLOCKED` "
+        "([`tests/test_convert.py`](../tests/test_convert.py)).",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def generated_files() -> dict[Path, str]:
     return {
         ROOT / "schema" / "dpa.schema.json": schema_text(),
@@ -739,6 +838,7 @@ def generated_files() -> dict[Path, str]:
         ROOT / "docs" / "rules.md": rules(),
         ROOT / "docs" / "conformance.md": conformance(),
         ROOT / "docs" / "packet-diff.md": packet_diff(),
+        ROOT / "docs" / "free-text-extraction.md": free_text(),
     }
 
 

@@ -1,0 +1,26 @@
+name: adequacy-check
+
+# Run by hand (Actions > adequacy-check > Run workflow). It compares the adequacy table with the
+# Publications Office's Cellar and prints the differences to the job summary for a person to review.
+# It changes no data, opens no issue and publishes nothing. It has no schedule on purpose.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Compare the adequacy table with Cellar
+        # bash with pipefail, so the script's exit code decides: 1 differences to review, 3 incomplete.
+        shell: bash
+        run: python scripts/check_cellar.py | tee -a "$GITHUB_STEP_SUMMARY"
